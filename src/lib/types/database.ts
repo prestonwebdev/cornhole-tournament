@@ -12,6 +12,7 @@ export type Database = {
       profiles: {
         Row: {
           id: string;
+          clerk_user_id: string | null;
           email: string;
           display_name: string | null;
           is_admin: boolean;
@@ -20,7 +21,8 @@ export type Database = {
           updated_at: string;
         };
         Insert: {
-          id: string;
+          id?: string;
+          clerk_user_id?: string | null;
           email: string;
           display_name?: string | null;
           is_admin?: boolean;
@@ -30,6 +32,7 @@ export type Database = {
         };
         Update: {
           id?: string;
+          clerk_user_id?: string | null;
           email?: string;
           display_name?: string | null;
           is_admin?: boolean;
@@ -118,6 +121,8 @@ export type Database = {
           loser_id: string | null;
           next_winner_match_id: string | null;
           next_loser_match_id: string | null;
+          next_winner_slot: "a" | "b" | null;
+          next_loser_slot: "a" | "b" | null;
           is_finals: boolean;
           status: "pending" | "in_progress" | "complete";
           started_at: string | null;
@@ -141,6 +146,8 @@ export type Database = {
           loser_id?: string | null;
           next_winner_match_id?: string | null;
           next_loser_match_id?: string | null;
+          next_winner_slot?: "a" | "b" | null;
+          next_loser_slot?: "a" | "b" | null;
           is_finals?: boolean;
           status?: "pending" | "in_progress" | "complete";
           started_at?: string | null;
@@ -164,6 +171,8 @@ export type Database = {
           loser_id?: string | null;
           next_winner_match_id?: string | null;
           next_loser_match_id?: string | null;
+          next_winner_slot?: "a" | "b" | null;
+          next_loser_slot?: "a" | "b" | null;
           is_finals?: boolean;
           status?: "pending" | "in_progress" | "complete";
           started_at?: string | null;

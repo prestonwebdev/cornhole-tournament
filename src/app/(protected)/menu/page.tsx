@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/server";
+import { createDb } from "@/lib/supabase/server";
 import { getProfile } from "@/lib/actions/auth";
 import { getUserTeam } from "@/lib/actions/team";
 import { getTournamentStatus } from "@/lib/actions/match";
@@ -7,7 +7,7 @@ import { MenuContent } from "@/components/menu/menu-content";
 export const dynamic = 'force-dynamic';
 
 export default async function MenuPage() {
-  const supabase = await createClient();
+  const supabase = createDb();
 
   const [profile, team, tournamentStatus, tournamentResult] = await Promise.all([
     getProfile(),

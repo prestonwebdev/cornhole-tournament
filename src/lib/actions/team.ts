@@ -1,6 +1,7 @@
 "use server";
 
-import { createClient } from "@/lib/supabase/server";
+import { createDb } from "@/lib/supabase/server";
+import { getAuthUser } from "@/lib/auth";
 import { nanoid } from "nanoid";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -33,8 +34,8 @@ const createTeamSchema = z.object({
 });
 
 export async function createTeam(formData: FormData) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createDb();
+  const user = await getAuthUser();
 
   if (!user) {
     return { error: "Not authenticated" };
@@ -109,8 +110,8 @@ export async function createTeam(formData: FormData) {
 }
 
 export async function joinTeam(token: string) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createDb();
+  const user = await getAuthUser();
 
   if (!user) {
     return { error: "Not authenticated", requiresAuth: true };
@@ -160,14 +161,19 @@ export async function joinTeam(token: string) {
     return { error: "This team is already full" };
   }
 
-  // Join team as player2
-  const { error: updateTeamError } = await supabase
+  // Join team as player2 (only if the spot is still open)
+  const { data: joined, error: updateTeamError } = await supabase
     .from("teams")
     .update({ player2_id: user.id } as never)
-    .eq("id", teamData.id);
+    .eq("id", teamData.id)
+    .is("player2_id", null)
+    .select("id");
 
   if (updateTeamError) {
     return { error: updateTeamError.message };
+  }
+  if (!joined || joined.length === 0) {
+    return { error: "This team is already full" };
   }
 
   // Verify the team update actually happened (RLS can silently fail)
@@ -203,8 +209,8 @@ export async function joinTeam(token: string) {
 }
 
 export async function joinOpenTeam(teamId: string) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createDb();
+  const user = await getAuthUser();
 
   if (!user) {
     return { error: "Not authenticated" };
@@ -254,14 +260,19 @@ export async function joinOpenTeam(teamId: string) {
     return { error: "This team is already full" };
   }
 
-  // Join team as player2
-  const { error: updateTeamError } = await supabase
+  // Join team as player2 (only if the spot is still open)
+  const { data: joined, error: updateTeamError } = await supabase
     .from("teams")
     .update({ player2_id: user.id } as never)
-    .eq("id", teamData.id);
+    .eq("id", teamData.id)
+    .is("player2_id", null)
+    .select("id");
 
   if (updateTeamError) {
     return { error: updateTeamError.message };
+  }
+  if (!joined || joined.length === 0) {
+    return { error: "This team is already full" };
   }
 
   // Update user's team_id
@@ -285,7 +296,7 @@ export async function joinOpenTeam(teamId: string) {
 }
 
 export async function getTeamByToken(token: string): Promise<TeamWithPlayers | null> {
-  const supabase = await createClient();
+  const supabase = createDb();
 
   const { data: team, error } = await supabase
     .from("teams")
@@ -305,7 +316,9 @@ export async function getTeamByToken(token: string): Promise<TeamWithPlayers | n
 }
 
 export async function getTeamById(id: string): Promise<TeamWithPlayers | null> {
-  const supabase = await createClient();
+  // Lists include player emails — signed-in players only.
+  if (!(await getAuthUser())) return null;
+  const supabase = createDb();
 
   const { data: team, error } = await supabase
     .from("teams")
@@ -325,8 +338,8 @@ export async function getTeamById(id: string): Promise<TeamWithPlayers | null> {
 }
 
 export async function getUserTeam(): Promise<TeamWithPlayers | null> {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createDb();
+  const user = await getAuthUser();
 
   if (!user) return null;
 
@@ -343,7 +356,9 @@ export async function getUserTeam(): Promise<TeamWithPlayers | null> {
 }
 
 export async function getAllTeams(): Promise<TeamWithPlayers[]> {
-  const supabase = await createClient();
+  // Lists include player emails — signed-in players only.
+  if (!(await getAuthUser())) return [];
+  const supabase = createDb();
 
   const { data: teams, error } = await supabase
     .from("teams")
@@ -368,7 +383,9 @@ export type UnassignedPlayer = {
 };
 
 export async function getUnassignedPlayers(): Promise<UnassignedPlayer[]> {
-  const supabase = await createClient();
+  // Lists include player emails — signed-in players only.
+  if (!(await getAuthUser())) return [];
+  const supabase = createDb();
 
   const { data: players, error } = await supabase
     .from("profiles")
@@ -384,8 +401,8 @@ export async function getUnassignedPlayers(): Promise<UnassignedPlayer[]> {
 }
 
 export async function updateTeamName(teamId: string, newName: string) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createDb();
+  const user = await getAuthUser();
 
   if (!user) {
     return { error: "Not authenticated" };
@@ -434,8 +451,8 @@ export async function updateTeamName(teamId: string, newName: string) {
 }
 
 export async function removeTeammate(teamId: string) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createDb();
+  const user = await getAuthUser();
 
   if (!user) {
     return { error: "Not authenticated" };
@@ -504,7 +521,9 @@ export type RegisteredTeam = {
 };
 
 export async function getRegisteredTeams(): Promise<RegisteredTeam[]> {
-  const supabase = await createClient();
+  // Lists include player emails — signed-in players only.
+  if (!(await getAuthUser())) return [];
+  const supabase = createDb();
 
   const { data: teams, error } = await supabase
     .from("teams")
@@ -522,8 +541,8 @@ export async function getRegisteredTeams(): Promise<RegisteredTeam[]> {
 }
 
 export async function leaveTeam() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createDb();
+  const user = await getAuthUser();
 
   if (!user) {
     return { error: "Not authenticated" };

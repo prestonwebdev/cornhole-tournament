@@ -1,6 +1,6 @@
-import { createClient } from "@/lib/supabase/server";
+import { createDb } from "@/lib/supabase/server";
 import { getProfile } from "@/lib/actions/auth";
-import { getUserNextMatch, ensureBracketGenerated, getMatchRecords } from "@/lib/actions/match";
+import { getUserNextMatch, getMatchRecords } from "@/lib/actions/match";
 import { BracketDemoWrapper } from "@/components/bracket/bracket-demo-wrapper";
 import type { Tournament, Match } from "@/lib/types/database";
 
@@ -19,13 +19,9 @@ type RegisteredTeam = {
 };
 
 export default async function BracketPage() {
-  const supabase = await createClient();
+  const supabase = createDb();
   const profile = await getProfile();
 
-  // Auto-generate bracket matches if they don't exist
-  await ensureBracketGenerated();
-
-  // Now get the data after potentially creating matches
   const [nextMatch] = await Promise.all([
     getUserNextMatch(),
   ]);

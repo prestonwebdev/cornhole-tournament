@@ -157,7 +157,7 @@ export function RulesSheet({ open, onOpenChange }: RulesSheetProps) {
                 </AnimatePresence>
               </div>
 
-              {/* Double Elimination */}
+              {/* Bracket Format */}
               <div className="bg-white/5 rounded-xl overflow-hidden">
                 <button
                   onClick={() => toggleSection("bracket")}
@@ -165,7 +165,7 @@ export function RulesSheet({ open, onOpenChange }: RulesSheetProps) {
                 >
                   <div className="flex items-center gap-3">
                     <Trophy className="h-5 w-5 text-yellow-400" />
-                    <span className="font-semibold text-white">Double Elimination Bracket</span>
+                    <span className="font-semibold text-white">How the Bracket Works</span>
                   </div>
                   {expandedSection === "bracket" ? (
                     <ChevronUp className="h-5 w-5 text-white/60" />
@@ -185,31 +185,22 @@ export function RulesSheet({ open, onOpenChange }: RulesSheetProps) {
                       <div className="px-4 pb-4 space-y-4 text-white/70 text-sm">
                         <div>
                           <h4 className="font-medium text-white mb-2">How It Works</h4>
-                          <p>In double elimination, you must lose <span className="text-white font-bold">twice</span> to be eliminated from the tournament.</p>
+                          <p>Every team is guaranteed at least <span className="text-white font-bold">two games</span>. Lose once and you drop to the Consolation Bracket. Lose twice and you&apos;re out.</p>
                         </div>
                         <div>
                           <h4 className="font-medium text-white mb-2">The Two Brackets</h4>
                           <ul className="list-disc list-inside space-y-2">
                             <li>
-                              <span className="text-green-400 font-medium">Winners Bracket:</span> All teams start here. Win and you stay, lose and you drop to the Losers Bracket.
+                              <span className="text-yellow-400 font-medium">Championship Bracket:</span> All teams start here. Keep winning to reach the final, where 1st and 2nd place are decided.
                             </li>
                             <li>
-                              <span className="text-yellow-400 font-medium">Losers Bracket:</span> Your second chance! Win to stay alive, lose and you&apos;re out.
+                              <span className="text-orange-400 font-medium">Consolation Bracket:</span> Lose in the Championship Bracket (before the final) and you drop here. Its final decides 3rd and 4th place.
                             </li>
                           </ul>
                         </div>
                         <div>
-                          <h4 className="font-medium text-white mb-2">Championship</h4>
-                          <ul className="list-disc list-inside space-y-1">
-                            <li>Winners Bracket champion faces Losers Bracket champion</li>
-                            <li>If the Losers Bracket team wins, a second finals game is played</li>
-                            <li>Winner takes it all!</li>
-                          </ul>
-                        </div>
-                        <div className="bg-green-500/10 rounded-lg p-3 border border-green-500/20">
-                          <p className="text-green-400 text-xs">
-                            <span className="font-bold">Pro tip:</span> Staying in the Winners Bracket gives you an advantage — fewer games to play and you&apos;re always one win away from the finals!
-                          </p>
+                          <h4 className="font-medium text-white mb-2">Byes</h4>
+                          <p>If the number of teams doesn&apos;t fill the bracket, top seeds skip the first round and start in round 2.</p>
                         </div>
                       </div>
                     </motion.div>

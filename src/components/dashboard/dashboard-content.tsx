@@ -257,7 +257,7 @@ export function DashboardContent({
           visible: { opacity: 1, y: 0, transition: { duration: 0.4 } }
         }}
       >
-        <p className="text-white/60 text-sm">Welcome back,</p>
+        <p className="text-white/60 text-sm">{team ? "Welcome back," : "Welcome,"}</p>
         <h1 className="text-2xl font-bold text-white">{displayName}</h1>
       </motion.div>
 

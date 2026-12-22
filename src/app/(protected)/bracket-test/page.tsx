@@ -1,7 +1,8 @@
 "use client";
 
-import { useMockBracket, type BracketScenario } from "@/lib/test-data";
-import { RotateCcw } from "lucide-react";
+import { useMockBracket, mockTeams } from "@/lib/test-data";
+import { getPlacements } from "@/lib/bracket/engine";
+import { RotateCcw, Shuffle, Minus, Plus } from "lucide-react";
 import { BracketContent } from "@/components/bracket/bracket-content";
 
 export default function BracketTestPage() {
@@ -10,6 +11,12 @@ export default function BracketTestPage() {
   const pendingMatches = bracket.getPendingMatches();
   const completedMatches = bracket.getCompletedMatches();
   const inProgressMatches = bracket.matches.filter(m => m.status === "in_progress");
+  const playableCount = bracket.matches.filter(m => m.team_a_id && m.team_b_id && m.status !== "complete").length;
+  const unplayedCount = bracket.matches.filter(m => m.status !== "complete").length;
+  // If anything is unplayed but nothing can be played, the bracket is stuck.
+  const isStuck = unplayedCount > 0 && playableCount === 0;
+  const placements = getPlacements(bracket.matches);
+  const teamName = (id: string | null) => mockTeams.find(t => t.id === id)?.name ?? "—";
 
   const handleStartMatch = (matchId: string) => {
     bracket.startMatch(matchId);
@@ -64,6 +71,49 @@ export default function BracketTestPage() {
             </button>
           ))}
         </div>
+
+        {/* Team count */}
+        <div className="flex items-center gap-3">
+          <span className="text-sm text-white/60">Teams</span>
+          <button
+            onClick={() => bracket.setTeamCount(bracket.teamCount - 1)}
+            disabled={bracket.teamCount <= 2}
+            aria-label="Fewer teams"
+            className="p-2 rounded-lg bg-white/10 text-white disabled:opacity-30"
+          >
+            <Minus className="h-4 w-4" />
+          </button>
+          <span className="text-white font-bold tabular-nums w-6 text-center">{bracket.teamCount}</span>
+          <button
+            onClick={() => bracket.setTeamCount(bracket.teamCount + 1)}
+            disabled={bracket.teamCount >= mockTeams.length}
+            aria-label="More teams"
+            className="p-2 rounded-lg bg-white/10 text-white disabled:opacity-30"
+          >
+            <Plus className="h-4 w-4" />
+          </button>
+          <button
+            onClick={bracket.playRandomMatch}
+            disabled={playableCount === 0}
+            className="ml-auto flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/10 text-sm text-white disabled:opacity-30"
+          >
+            <Shuffle className="h-4 w-4" />
+            Play random match
+          </button>
+        </div>
+
+        {isStuck && (
+          <p className="text-sm text-red-400">
+            Stuck: {unplayedCount} unplayed match{unplayedCount === 1 ? "" : "es"} but none can be played.
+          </p>
+        )}
+        {placements.first && (
+          <p className="text-sm text-white/70">
+            1st {teamName(placements.first)} · 2nd {teamName(placements.second)}
+            {placements.third && <> · 3rd {teamName(placements.third)}</>}
+            {placements.fourth && <> · 4th {teamName(placements.fourth)}</>}
+          </p>
+        )}
 
         {/* Stats */}
         <div className="flex gap-4 text-sm flex-wrap">

@@ -1,14 +1,11 @@
 import { getProfile } from "@/lib/actions/auth";
 import { getUserTeam, getAllTeams, getRegisteredTeams } from "@/lib/actions/team";
-import { getUserNextMatch, getTournamentStatus, ensureBracketGenerated, getMatchRecords } from "@/lib/actions/match";
+import { getUserNextMatch, getTournamentStatus, getMatchRecords } from "@/lib/actions/match";
 import { DashboardContent } from "@/components/dashboard/dashboard-content";
 
 export const dynamic = 'force-dynamic';
 
 export default async function DashboardPage() {
-  // Auto-generate bracket matches if they don't exist
-  await ensureBracketGenerated();
-
   const [profile, team, allTeams, nextMatch, tournamentStatus, registeredTeams] = await Promise.all([
     getProfile(),
     getUserTeam(),

@@ -2,12 +2,12 @@
 
 import { useState, useTransition } from "react";
 import { motion } from "motion/react";
-import { User, Users, BookOpen, ChevronRight, FlaskConical, Zap, Loader2, Calendar, Clock, Trash2, Eye, EyeOff } from "lucide-react";
+import { User, Users, BookOpen, ChevronRight, FlaskConical, Zap, Loader2, Calendar, Clock, Trash2, Eye, EyeOff, RefreshCw } from "lucide-react";
 import { LeaveTeamButton } from "@/components/menu/leave-team-button";
 import { SignOutButton } from "@/components/menu/sign-out-button";
 import { RulesSheet } from "@/components/menu/rules-sheet";
 import { useDemoMode } from "@/lib/hooks/use-demo-mode";
-import { startTournament, stopTournament, toggleBracketVisibility, resetBracket } from "@/lib/actions/match";
+import { startTournament, stopTournament, toggleBracketVisibility, resetBracket, generateBracket } from "@/lib/actions/match";
 import {
   Sheet,
   SheetContent,
@@ -83,13 +83,26 @@ export function MenuContent({ profile, team, isTournamentLive = false, scheduled
     setBracketError(null);
     startTransition(async () => {
       const result = await toggleBracketVisibility();
-      if (result.error) {
+      if ("error" in result) {
+        setBracketError(result.error ?? null);
+      }
+    });
+  };
+
+  const handleGenerateBracket = () => {
+    setBracketError(null);
+    startTransition(async () => {
+      const result = await generateBracket();
+      if ("error" in result) {
         setBracketError(result.error);
+      } else if (result.notEnoughTeams) {
+        setBracketError("Need at least 2 full teams to build a bracket.");
       }
     });
   };
 
   const handleResetBracket = () => {
+    if (!window.confirm("Delete every match and all scores? This can't be undone.")) return;
     setBracketError(null);
     startTransition(async () => {
       const result = await resetBracket();
@@ -327,6 +340,15 @@ export function MenuContent({ profile, team, isTournamentLive = false, scheduled
                   <Eye className="h-4 w-4" />
                 )}
                 {bracketPublished ? "Unpublish" : "Publish Bracket"}
+              </button>
+              <button
+                onClick={handleGenerateBracket}
+                disabled={isPending}
+                aria-label="Regenerate bracket from current teams"
+                className="py-2 px-4 bg-white/10 hover:bg-white/20 text-white text-sm font-medium rounded-lg flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
+              >
+                <RefreshCw className="h-4 w-4" />
+                Generate
               </button>
               <button
                 onClick={handleResetBracket}

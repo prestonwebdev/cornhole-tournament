@@ -289,7 +289,7 @@ function MiniMatchCard({ match, onClick, width, accentColor = "yellow" }: MiniMa
         }`}>
           {match.team_a?.name || "TBD"}
         </span>
-        <span className={`ml-1 font-bold min-w-[16px] text-right ${
+        <span className={`ml-1 font-bold min-w-[16px] text-right tabular-nums ${
           isComplete && match.winner_id === match.team_a_id ? "text-green-400" : "text-white/40"
         }`}>
           {match.score_a ?? "-"}
@@ -307,7 +307,7 @@ function MiniMatchCard({ match, onClick, width, accentColor = "yellow" }: MiniMa
         }`}>
           {match.team_b?.name || "TBD"}
         </span>
-        <span className={`ml-1 font-bold min-w-[16px] text-right ${
+        <span className={`ml-1 font-bold min-w-[16px] text-right tabular-nums ${
           isComplete && match.winner_id === match.team_b_id ? "text-green-400" : "text-white/40"
         }`}>
           {match.score_b ?? "-"}

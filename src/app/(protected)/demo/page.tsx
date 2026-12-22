@@ -100,7 +100,7 @@ export default function DemoPage() {
   const { userTeam: userTeamWithPlayers, opponent } = getUserTeamAndOpponent();
 
   return (
-    <div className="min-h-screen bg-[#1a1a1a]">
+    <div className="min-h-dvh bg-[#1a1a1a]">
       {/* Demo Controls Header */}
       <div className="sticky top-0 z-50 bg-[#1a1a1a]/95 backdrop-blur border-b border-white/10">
         <div className="px-4 py-3">
@@ -310,7 +310,7 @@ export default function DemoPage() {
       </div>
 
       {/* Stats Footer */}
-      <div className="fixed bottom-0 left-0 right-0 bg-[#1a1a1a]/95 backdrop-blur border-t border-white/10 px-4 py-2">
+      <div className="fixed bottom-0 left-0 right-0 bg-[#1a1a1a]/95 backdrop-blur border-t border-white/10 px-4 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))]">
         <div className="flex justify-around text-xs">
           <div className="text-center">
             <p className="text-white font-medium">{completedMatches.length}/{totalMatches}</p>

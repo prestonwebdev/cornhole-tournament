@@ -140,6 +140,10 @@ export function CreateTeamForm({ takenTeamNames }: CreateTeamFormProps) {
             name="name"
             type="text"
             placeholder="Enter team name"
+              autoCapitalize="words"
+              autoComplete="off"
+              autoCorrect="off"
+              enterKeyHint="done"
             required
             minLength={2}
             maxLength={50}

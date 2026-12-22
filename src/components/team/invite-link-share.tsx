@@ -63,7 +63,7 @@ export function InviteLinkShare({ inviteToken, teamName }: InviteLinkShareProps)
         <input
           value={inviteUrl}
           readOnly
-          className="flex-1 px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white text-sm font-mono truncate focus:outline-none focus:ring-2 focus:ring-white/20"
+          className="flex-1 px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white text-base font-mono truncate focus:outline-none focus:ring-2 focus:ring-white/20"
           onClick={(e) => (e.target as HTMLInputElement).select()}
         />
         <button

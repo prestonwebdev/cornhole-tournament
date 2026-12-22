@@ -27,9 +27,50 @@
   * {
     @apply border-border;
   }
-  body {
-    @apply bg-background text-foreground;
+  html {
+    /* The app is dark everywhere; this also colors iOS overscroll bands */
+    background-color: #1a1a1a;
+    color-scheme: dark;
+    /* No gray flash on tap — controls provide their own :active feedback */
+    -webkit-tap-highlight-color: transparent;
+    /* No font inflation when rotating to landscape */
+    -webkit-text-size-adjust: 100%;
   }
+  body {
+    @apply bg-[#1a1a1a] text-foreground;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  /* Fire taps immediately (no double-tap-zoom wait) */
+  a,
+  button,
+  [role="button"],
+  summary,
+  label {
+    touch-action: manipulation;
+  }
+  /* Instant press feedback for every control (touch has no hover). Opacity
+     never shifts layout; controls with their own active:/whileTap styles
+     keep them. */
+  button:not(:disabled):active,
+  [role="button"]:not([aria-disabled="true"]):active {
+    opacity: 0.75;
+  }
+  /* Long-pressing a control shouldn't select its label */
+  button,
+  [role="button"],
+  [role="tab"] {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+}
+
+/* Safe-area padding (works with viewport-fit=cover in the root layout) */
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
 }
 
 /* Sheet animations */
@@ -83,6 +124,13 @@
 
 .sheet-content-bottom[data-state="closed"] {
   animation: slideOutToBottom 200ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet-overlay[data-state],
+  .sheet-content-bottom[data-state] {
+    animation-duration: 1ms;
+  }
 }
 
 /* Hide scrollbar while keeping scroll functionality */

@@ -3,6 +3,7 @@
 import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const Sheet = DialogPrimitive.Root;
 
@@ -35,7 +36,10 @@ const SheetContent = React.forwardRef<
 >(({ side = "bottom", className, children, ...props }, ref) => {
   const sideClasses = {
     top: "inset-x-0 top-0 border-b rounded-b-2xl",
-    bottom: "inset-x-0 bottom-0 border-t rounded-t-2xl sheet-content-bottom",
+    // Scrolls inside itself (never drags the page behind), stays within the
+    // visible viewport, and clears the iPhone home indicator.
+    bottom:
+      "inset-x-0 bottom-0 border-t rounded-t-2xl sheet-content-bottom max-h-[90dvh] overflow-y-auto overscroll-contain pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]",
     left: "inset-y-0 left-0 h-full w-3/4 border-r sm:max-w-sm",
     right: "inset-y-0 right-0 h-full w-3/4 border-l sm:max-w-sm",
   };
@@ -45,12 +49,12 @@ const SheetContent = React.forwardRef<
       <SheetOverlay />
       <DialogPrimitive.Content
         ref={ref}
-        className={`fixed z-50 gap-4 bg-[#1a1a1a] border-white/10 p-6 shadow-lg ${sideClasses[side]} ${className || ""}`}
+        className={cn("fixed z-50 gap-4 bg-[#1a1a1a] border-white/10 p-6 shadow-lg", sideClasses[side], className)}
         {...props}
       >
         <div className="mx-auto w-12 h-1.5 rounded-full bg-white/20 mb-4" />
         {children}
-        <DialogPrimitive.Close className="absolute right-4 top-4 rounded-full p-2 opacity-70 transition-opacity hover:opacity-100 hover:bg-white/10 focus:outline-none">
+        <DialogPrimitive.Close className="absolute right-3 top-3 rounded-full p-2.5 opacity-70 transition-[opacity,background-color,transform] duration-150 hover:opacity-100 hover:bg-white/10 active:scale-95 active:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30">
           <X className="h-5 w-5 text-white/60" />
           <span className="sr-only">Close</span>
         </DialogPrimitive.Close>

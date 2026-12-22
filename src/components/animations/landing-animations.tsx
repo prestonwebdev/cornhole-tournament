@@ -78,7 +78,7 @@ export function LandingContent() {
         >
           <Link
             href="/login"
-            className="block w-full py-4 bg-white text-[#1a1a1a] rounded-xl font-medium text-lg text-center transition-colors"
+            className="block w-full py-4 bg-white text-[#1a1a1a] rounded-xl font-medium text-lg text-center select-none active:bg-white/80 transition-colors"
           >
             Get Started
           </Link>

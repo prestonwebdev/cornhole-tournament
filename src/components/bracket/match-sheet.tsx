@@ -185,7 +185,7 @@ export function MatchSheet({
   return (
     <>
       <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent side="bottom" className="max-h-[85vh] overflow-y-auto pt-8">
+        <SheetContent side="bottom" className="max-h-[85dvh] pt-8">
           <SheetHeader className="text-left">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
@@ -520,7 +520,7 @@ function TeamCard({ team, score, isWinner, placement, isComplete }: TeamCardProp
           </div>
         </div>
         {isComplete && score !== null && (
-          <span className={`text-2xl font-bold ${isWinner ? "text-green-400" : "text-white/60"}`}>
+          <span className={`text-2xl font-bold tabular-nums ${isWinner ? "text-green-400" : "text-white/60"}`}>
             {score}
           </span>
         )}

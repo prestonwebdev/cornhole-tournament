@@ -154,7 +154,7 @@ export function JoinTeamHandler({
 
         <Link
           href={`/login?token=${token}`}
-          className="block w-full py-4 bg-white text-[#1a1a1a] rounded-xl font-medium text-center hover:bg-white/90 transition-colors"
+          className="block w-full py-4 bg-white text-[#1a1a1a] rounded-xl font-medium text-center select-none hover:bg-white/90 active:scale-[0.98] active:bg-white/80 transition-[transform,background-color] duration-150"
         >
           Get Started
         </Link>

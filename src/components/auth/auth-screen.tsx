@@ -1,7 +1,7 @@
 /** Centers Clerk's sign-in card; the card carries the logo and heading. */
 export function AuthScreen({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen flex items-center justify-center p-4">
+    <div className="min-h-dvh flex items-center justify-center p-4">
       <div className="w-full max-w-sm mx-auto flex justify-center">{children}</div>
     </div>
   );

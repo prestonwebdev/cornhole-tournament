@@ -153,6 +153,9 @@ export function TeamsContent({ teams, userHasTeam, takenTeamNames }: TeamsConten
             <input
               type="text"
               placeholder="Search teams..."
+              enterKeyHint="search"
+              autoComplete="off"
+              autoCorrect="off"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-12 pr-10 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-white/20 focus:border-transparent"

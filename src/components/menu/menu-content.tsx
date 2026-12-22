@@ -458,7 +458,7 @@ export function MenuContent({ profile, team, isTournamentLive = false, scheduled
                       type="date"
                       value={scheduleDate}
                       onChange={(e) => setScheduleDate(e.target.value)}
-                      className="w-full bg-white/10 border border-white/10 rounded-lg py-3 pl-10 pr-3 text-white text-sm focus:outline-none focus:border-purple-500"
+                      className="w-full bg-white/10 border border-white/10 rounded-lg py-3 pl-10 pr-3 text-white text-base focus:outline-none focus:border-purple-500"
                     />
                   </div>
                 </div>
@@ -470,7 +470,7 @@ export function MenuContent({ profile, team, isTournamentLive = false, scheduled
                       type="time"
                       value={scheduleTime}
                       onChange={(e) => setScheduleTime(e.target.value)}
-                      className="w-full bg-white/10 border border-white/10 rounded-lg py-3 pl-10 pr-3 text-white text-sm focus:outline-none focus:border-purple-500"
+                      className="w-full bg-white/10 border border-white/10 rounded-lg py-3 pl-10 pr-3 text-white text-base focus:outline-none focus:border-purple-500"
                     />
                   </div>
                 </div>

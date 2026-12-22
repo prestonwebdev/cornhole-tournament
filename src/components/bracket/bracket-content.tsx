@@ -355,7 +355,7 @@ function MatchCard({
               </span>
             )}
           </div>
-          <span className="font-bold text-white">{isBye ? "-" : (match.score_a ?? "-")}</span>
+          <span className="font-bold text-white tabular-nums">{isBye ? "-" : (match.score_a ?? "-")}</span>
         </div>
         <div className="h-px bg-white/10" />
         <div
@@ -385,7 +385,7 @@ function MatchCard({
               </span>
             )}
           </div>
-          <span className="font-bold text-white">{isBye ? "-" : (match.score_b ?? "-")}</span>
+          <span className="font-bold text-white tabular-nums">{isBye ? "-" : (match.score_b ?? "-")}</span>
         </div>
       </div>
     </motion.div>

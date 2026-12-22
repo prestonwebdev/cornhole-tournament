@@ -1,28 +1,17 @@
-import { createDb } from "@/lib/supabase/server";
 import { getProfile } from "@/lib/actions/auth";
 import { getUserTeam } from "@/lib/actions/team";
 import { getTournamentStatus } from "@/lib/actions/match";
 import { MenuContent } from "@/components/menu/menu-content";
+import { isTournamentLive } from "@/lib/tournament-state";
 
 export const dynamic = 'force-dynamic';
 
 export default async function MenuPage() {
-  const supabase = createDb();
-
-  const [profile, team, tournamentStatus, tournamentResult] = await Promise.all([
+  const [profile, team, tournamentStatus] = await Promise.all([
     getProfile(),
     getUserTeam(),
     getTournamentStatus(),
-    supabase.from("tournament").select("bracket_status").single(),
   ]);
-
-  // Tournament is live if event_date is set and in the past
-  const isTournamentLive = tournamentStatus.eventDate
-    ? new Date(tournamentStatus.eventDate).getTime() <= Date.now()
-    : false;
-
-  const tournamentData = tournamentResult.data as { bracket_status: string } | null;
-  const bracketPublished = tournamentData?.bracket_status === "published";
 
   return (
     <MenuContent
@@ -33,9 +22,8 @@ export default async function MenuPage() {
         is_admin: profile.is_admin,
       } : null}
       team={team}
-      isTournamentLive={isTournamentLive}
+      isTournamentLive={isTournamentLive(tournamentStatus.eventDate)}
       scheduledEventDate={tournamentStatus.eventDate}
-      bracketPublished={bracketPublished}
     />
   );
 }

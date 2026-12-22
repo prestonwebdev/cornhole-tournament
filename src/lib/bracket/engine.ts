@@ -62,22 +62,39 @@ export interface BracketMatch {
 // ---------------------------------------------------------------------------
 
 /**
- * Order teams by seed (unseeded teams last, then by signup time) and assign
- * seeds 1..N with no gaps or duplicates.
+ * Order teams by seed and assign seeds 1..N with no gaps or duplicates.
+ *
+ * Teams with an explicit seed_number come first. Everyone else is placed by a
+ * stable pseudo-random key (hash of salt + team id), so seeding — and who gets
+ * byes — doesn't depend on signup order, and a new team joining slots in
+ * without reshuffling the relative order of existing teams. Pass a per-season
+ * salt (e.g. the tournament id) for a fresh draw each year.
  */
-export function normalizeSeeds<T extends BracketTeamInput>(teams: T[]): (T & { seed_number: number })[] {
+export function normalizeSeeds<T extends BracketTeamInput>(
+  teams: T[],
+  salt: string = "",
+): (T & { seed_number: number })[] {
   return teams
-    .map((team, index) => ({ team, index }))
+    .map((team, index) => ({ team, index, key: seedKey(salt, team.id) }))
     .sort((x, y) => {
       const sx = x.team.seed_number ?? Number.POSITIVE_INFINITY;
       const sy = y.team.seed_number ?? Number.POSITIVE_INFINITY;
       if (sx !== sy) return sx - sy;
-      const cx = x.team.created_at ?? "";
-      const cy = y.team.created_at ?? "";
-      if (cx !== cy) return cx < cy ? -1 : 1;
+      if (x.key !== y.key) return x.key - y.key;
       return x.index - y.index;
     })
     .map(({ team }, i) => ({ ...team, seed_number: i + 1 }));
+}
+
+/** FNV-1a 32-bit hash: a stable, well-spread sort key for a team. */
+function seedKey(salt: string, id: string): number {
+  let h = 0x811c9dc5;
+  const input = `${salt}:${id}`;
+  for (let i = 0; i < input.length; i++) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return h >>> 0;
 }
 
 /** Standard bracket seed order, e.g. size 8 → [1, 8, 4, 5, 2, 7, 3, 6]. */
@@ -116,6 +133,8 @@ interface Node {
 export interface BuildOptions {
   /** Id generator for matches. Defaults to crypto.randomUUID(). */
   makeId?: (index: number) => string;
+  /** Salt for the stable random seeding of unseeded teams (e.g. tournament id). */
+  seedSalt?: string;
 }
 
 /**
@@ -126,7 +145,7 @@ export function buildBracket(teams: BracketTeamInput[], options: BuildOptions = 
   if (teams.length < 2) return [];
 
   const makeId = options.makeId ?? (() => crypto.randomUUID());
-  const seeded = normalizeSeeds(teams);
+  const seeded = normalizeSeeds(teams, options.seedSalt);
   const teamBySeed = new Map(seeded.map(t => [t.seed_number, t.id]));
 
   const P = Math.max(2, nextPowerOfTwo(seeded.length));

@@ -5,6 +5,7 @@ import {
   getPlacements,
   getPlayableMatches,
   isBracketComplete,
+  normalizeSeeds,
   seedOrder,
   undoResult,
   type BracketMatch,
@@ -197,5 +198,37 @@ describe("changing results", () => {
     const m = getPlayableMatches(matches)[0];
     expect(applyResult(matches, m.id, 21, 21)).toEqual({ error: "tied" });
     expect(applyResult(matches, m.id, -1, 21)).toEqual({ error: "negative" });
+  });
+});
+
+describe("fair random seeding", () => {
+  const ids = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `team-${i + 1}` }));
+  const order = (teams: { id: string; seed_number?: number | null }[], salt = "season-2026") =>
+    normalizeSeeds(teams, salt).map(t => t.id);
+
+  it("doesn't depend on signup order", () => {
+    const teams = ids(12);
+    const signedUpInOrder = order(teams);
+    const signedUpReversed = order([...teams].reverse());
+    expect(signedUpReversed).toEqual(signedUpInOrder);
+    // and the first team to sign up isn't automatically the top seed
+    const firstSeeds = Array.from({ length: 20 }, (_, s) => order(ids(12), `s${s}`)[0]);
+    expect(new Set(firstSeeds).size).toBeGreaterThan(1);
+  });
+
+  it("keeps existing teams in the same relative order as new teams join", () => {
+    const before = order(ids(9));
+    const after = order(ids(10));
+    expect(after.filter(id => id !== "team-10")).toEqual(before);
+  });
+
+  it("gives a fresh draw each season", () => {
+    expect(order(ids(16), "season-2026")).not.toEqual(order(ids(16), "season-2027"));
+    expect(order(ids(16), "season-2026")).toEqual(order(ids(16), "season-2026"));
+  });
+
+  it("still puts manually seeded teams first", () => {
+    const teams = [...ids(6), { id: "favorite", seed_number: 1 }];
+    expect(order(teams)[0]).toBe("favorite");
   });
 });

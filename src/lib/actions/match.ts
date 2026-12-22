@@ -4,6 +4,7 @@ import { createDb } from "@/lib/supabase/server";
 import { getAuthUser } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { getPlacements, isBracketComplete } from "@/lib/bracket/engine";
+import { canPlayMatches, isTournamentLive } from "@/lib/tournament-state";
 import { clearMatchResult, recordMatchResult, syncBracket } from "@/lib/bracket/db";
 
 // Types for match with teams
@@ -62,16 +63,24 @@ export async function getMatchById(matchId: string): Promise<MatchWithTeams | nu
 }
 
 /**
- * Whether the signed-in user may see bracket data: admins always, everyone
- * else once the bracket is published. (This used to be a database RLS policy;
- * the server now reads with the service role, so it's enforced here.)
+ * Any signed-in player may see the bracket — before the tournament starts it's
+ * a live-updating preview. (The server reads with the service role, so access
+ * is enforced here rather than by database policies.)
  */
 async function canViewBracket(): Promise<boolean> {
+  return !!(await getAuthUser());
+}
+
+/**
+ * Starting and scoring matches: admins always; players only once the admin
+ * has started the tournament (or its scheduled start time has passed).
+ */
+async function canPlay(): Promise<boolean> {
   const user = await getAuthUser();
   if (!user) return false;
-  if (user.is_admin) return true;
-  const { data } = await createDb().from("tournament").select("bracket_status").single();
-  return (data as { bracket_status: string } | null)?.bracket_status === "published";
+  const { data } = await createDb().from("tournament").select("event_date").single();
+  const eventDate = (data as { event_date: string | null } | null)?.event_date ?? null;
+  return canPlayMatches({ isAdmin: user.is_admin, eventDate });
 }
 
 /** Load a match without visibility checks — callers must check permissions. */
@@ -103,7 +112,7 @@ export async function getUserMatches(): Promise<MatchWithTeams[]> {
   const supabase = createDb();
   const user = await getAuthUser();
 
-  if (!user || !(await canViewBracket())) return [];
+  if (!user || !(await canPlay())) return [];
 
   // Get user's team
   const { data: profile } = await supabase
@@ -145,7 +154,7 @@ export async function getUserNextMatch(): Promise<MatchWithTeams | null> {
   const supabase = createDb();
   const user = await getAuthUser();
 
-  if (!user || !(await canViewBracket())) return null;
+  if (!user || !(await canPlay())) return null;
 
   // Get user's team
   const { data: profile } = await supabase
@@ -303,8 +312,11 @@ export async function startMatch(matchId: string) {
 
   // Get the match
   const match = await fetchMatch(matchId);
-  if (!match || !(await canViewBracket())) {
+  if (!match) {
     return { error: "Match not found" };
+  }
+  if (!(await canPlay())) {
+    return { error: "Matches open when the tournament starts" };
   }
 
   // Check match can be started
@@ -367,8 +379,11 @@ export async function completeMatch(matchId: string, scoreA: number, scoreB: num
   const userTeamId = profileData?.team_id;
 
   const match = await fetchMatch(matchId);
-  if (!match || !(await canViewBracket())) {
+  if (!match) {
     return { error: "Match not found" };
+  }
+  if (!(await canPlay())) {
+    return { error: "Matches open when the tournament starts" };
   }
 
   const isCorrection = match.status === "complete";
@@ -504,66 +519,6 @@ export async function generateBracket() {
 
 
 /**
- * Toggle bracket visibility for non-admins
- * Admins can always see the bracket, this controls whether others can
- */
-export async function toggleBracketVisibility() {
-  const supabase = createDb();
-  const user = await getAuthUser();
-
-  if (!user) {
-    return { error: "Not authenticated" };
-  }
-
-  // Check if user is admin
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("is_admin")
-    .eq("id", user.id)
-    .single();
-
-  const profileData = profile as { is_admin: boolean } | null;
-  if (!profileData?.is_admin) {
-    return { error: "Only admins can change bracket visibility" };
-  }
-
-  // Get tournament
-  const { data: tournament } = await supabase
-    .from("tournament")
-    .select("id, bracket_status")
-    .single();
-
-  if (!tournament) {
-    return { error: "Tournament not found" };
-  }
-
-  const tournamentData = tournament as { id: string; bracket_status: string };
-
-  // Toggle between published and draft
-  const newStatus = tournamentData.bracket_status === "published" ? "draft" : "published";
-
-  // Make sure the bracket reflects the current teams before anyone sees it
-  if (newStatus === "published") {
-    const synced = await syncBracket(createDb(), { force: false });
-    if ("error" in synced) return synced;
-  }
-
-  const { error: updateError } = await supabase
-    .from("tournament")
-    .update({ bracket_status: newStatus } as never)
-    .eq("id", tournamentData.id);
-
-  if (updateError) {
-    return { error: updateError.message };
-  }
-
-  revalidatePath("/bracket");
-  revalidatePath("/dashboard");
-
-  return { success: true, newStatus };
-}
-
-/**
  * Reset bracket - deletes all match records (admin only, for testing)
  */
 export async function resetBracket() {
@@ -647,6 +602,14 @@ export async function startTournament(scheduledDate?: string) {
   const profileData = profile as { is_admin: boolean } | null;
   if (!profileData?.is_admin) {
     return { error: "Only admins can start the tournament" };
+  }
+
+  // Bring the bracket up to date with the current full teams before it locks
+  // (it locks once the start time arrives).
+  const synced = await syncBracket(supabase, { force: false });
+  if ("error" in synced) return { error: synced.error };
+  if (synced.notEnoughTeams) {
+    return { error: "Need at least 2 full teams to start the tournament." };
   }
 
   // Set event_date to scheduled time or now
@@ -752,8 +715,8 @@ export async function getTournamentStatus(): Promise<TournamentStatus> {
   const teamId = profileData.team_id;
   defaultStatus.teamId = teamId;
 
-  // If bracket not published, still in registration
-  if (!tournamentData || tournamentData.bracket_status !== "published") {
+  // Until the admin starts the tournament, it's still registration
+  if (!tournamentData || !isTournamentLive(tournamentData.event_date)) {
     return defaultStatus;
   }
 

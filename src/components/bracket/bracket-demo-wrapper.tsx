@@ -4,7 +4,8 @@ import { useState, useMemo, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { FlaskConical, RotateCcw, Users, Plus, Minus, ChevronDown } from "lucide-react";
 import { useDemoMode } from "@/lib/hooks/use-demo-mode";
-import { useMockBracket, generateDynamicBracket } from "@/lib/test-data";
+import { useMockBracket } from "@/lib/test-data";
+import { buildBracket } from "@/lib/bracket/engine";
 import { mockTeams, mockProfiles } from "@/lib/test-data";
 import { BracketView } from "./bracket-view";
 import { startMatch, completeMatch, resetMatchScore } from "@/lib/actions/match";
@@ -49,49 +50,44 @@ type NextMatchData = {
 
 interface BracketDemoWrapperProps {
   realMatches: MatchWithTeams[];
-  bracketPublished: boolean;
+  /** Tournament started: bracket locked, players can start/score matches. */
+  isLive: boolean;
+  /** Seeding salt, so the fallback preview matches the server's bracket. */
+  tournamentId: string;
   isAdmin?: boolean;
   registeredTeams?: RegisteredTeam[];
-  eventDate?: string | null;
   userTeamId?: string | null;
   nextMatch?: NextMatchData | null;
   userRecord?: { wins: number; losses: number };
   opponentRecord?: { wins: number; losses: number };
 }
 
-// Generate a preview bracket from real registered teams
-function generatePreviewBracket(teams: RegisteredTeam[]): MatchWithTeams[] {
-  if (teams.length === 0) return [];
-
-  // Get the mock bracket structure
-  const mockMatches = generateDynamicBracket(teams.length);
-
-  // Map real teams to the bracket slots
-  return mockMatches.map((match) => {
-    const teamAIndex = match.team_a_id ? parseInt(match.team_a_id.replace("t", "")) - 1 : -1;
-    const teamBIndex = match.team_b_id ? parseInt(match.team_b_id.replace("t", "")) - 1 : -1;
-
-    const teamA = teamAIndex >= 0 && teamAIndex < teams.length ? teams[teamAIndex] : null;
-    const teamB = teamBIndex >= 0 && teamBIndex < teams.length ? teams[teamBIndex] : null;
-
-    return {
-      ...match,
-      team_a_id: teamA?.id || null,
-      team_b_id: teamB?.id || null,
-      team_a: teamA ? { id: teamA.id, name: teamA.name } : null,
-      team_b: teamB ? { id: teamB.id, name: teamB.name } : null,
-      winner: null,
-      winner_id: null,
-    } as MatchWithTeams;
-  });
+// Fallback when no matches are stored yet: build the same bracket the server
+// would (same engine, same per-season seeding) from the registered teams.
+function generatePreviewBracket(teams: RegisteredTeam[], tournamentId: string): MatchWithTeams[] {
+  if (teams.length < 2) return [];
+  const nameOf = new Map(teams.map(t => [t.id, t.name]));
+  const team = (id: string | null) => (id ? { id, name: nameOf.get(id) ?? "TBD" } : null);
+  return buildBracket(teams, { seedSalt: tournamentId, makeId: i => `preview-${i + 1}` }).map(m => ({
+    ...m,
+    tournament_id: tournamentId,
+    started_at: null,
+    completed_at: null,
+    started_by: null,
+    created_at: "",
+    updated_at: "",
+    team_a: team(m.team_a_id),
+    team_b: team(m.team_b_id),
+    winner: null,
+  })) as unknown as MatchWithTeams[];
 }
 
 export function BracketDemoWrapper({
   realMatches,
-  bracketPublished,
+  isLive,
+  tournamentId,
   isAdmin = false,
   registeredTeams = [],
-  eventDate,
   userTeamId,
   nextMatch,
   userRecord,
@@ -103,15 +99,10 @@ export function BracketDemoWrapper({
   const [selectedTeamId, setSelectedTeamId] = useState<string>("t1");
   const [showTeamSelector, setShowTeamSelector] = useState(false);
 
-  // Check if tournament has started based on event_date
-  const tournamentHasStarted = eventDate
-    ? new Date(eventDate).getTime() <= Date.now()
-    : false;
-
   // Generate preview bracket from registered teams
   const previewBracket = useMemo(() => {
-    return generatePreviewBracket(registeredTeams);
-  }, [registeredTeams]);
+    return generatePreviewBracket(registeredTeams, tournamentId);
+  }, [registeredTeams, tournamentId]);
 
   // Don't show anything until demo mode state is loaded
   if (!demoMode.isLoaded) {
@@ -274,8 +265,8 @@ export function BracketDemoWrapper({
     router.refresh();
   };
 
-  // No teams registered yet
-  if (registeredTeams.length === 0) {
+  // Not enough full teams for a bracket yet
+  if (registeredTeams.length < 2) {
     return (
       <div
         className="space-y-4"
@@ -283,7 +274,9 @@ export function BracketDemoWrapper({
         {/* Header */}
         <div className="pt-4">
           <h1 className="text-2xl font-bold text-white">Bracket</h1>
-          <p className="text-white/60 text-sm">0 teams registered</p>
+          <p className="text-white/60 text-sm tabular-nums">
+            {registeredTeams.length} team{registeredTeams.length === 1 ? "" : "s"} registered
+          </p>
         </div>
 
         <div className="flex items-center justify-center min-h-[50vh]">
@@ -296,12 +289,12 @@ export function BracketDemoWrapper({
             <h2
               className="text-xl font-semibold text-white mb-2"
             >
-              No Teams Yet
+              {registeredTeams.length === 0 ? "No Teams Yet" : "Waiting for More Teams"}
             </h2>
             <p
               className="text-white/60 text-sm"
             >
-              Teams are still registering. Check back soon!
+              The bracket appears once two teams are full, and updates as more teams sign up.
             </p>
           </div>
         </div>
@@ -309,8 +302,6 @@ export function BracketDemoWrapper({
     );
   }
 
-  // Determine bracket size
-  const bracketSize = registeredTeams.length <= 4 ? 4 : registeredTeams.length <= 8 ? 8 : registeredTeams.length <= 16 ? 16 : 32;
 
   // Use real matches if available, otherwise use preview
   const displayMatches = realMatches.length > 0 ? realMatches : previewBracket;
@@ -323,21 +314,27 @@ export function BracketDemoWrapper({
       <div className="pt-4">
         <div className="flex items-center gap-2">
           <h1 className="text-2xl font-bold text-white">Bracket</h1>
-          {!bracketPublished && (
+          {!isLive && (
             <span className="px-2 py-0.5 text-xs font-medium bg-yellow-500/20 text-yellow-400 rounded-full">
-              Hidden
+              Preview
             </span>
           )}
         </div>
-        <p className="text-white/60 text-sm">
-          {bracketSize}-team consolation bracket
+        <p className="text-white/60 text-sm tabular-nums">
+          {registeredTeams.length} team{registeredTeams.length === 1 ? "" : "s"} registered
         </p>
       </div>
+
+      {!isLive && (
+        <p className="bg-yellow-500/10 border border-yellow-500/20 rounded-xl px-4 py-3 text-sm text-yellow-100/80 text-pretty">
+          Matchups will change as more teams sign up. The bracket locks when the tournament starts.
+        </p>
+      )}
 
       {/* Bracket View */}
       <BracketView
         matches={displayMatches}
-        canUserInteract={tournamentHasStarted || isAdmin}
+        canUserInteract={isLive || isAdmin}
         onStartMatch={handleStartMatch}
         onCompleteMatch={handleCompleteMatch}
         onResetMatch={handleResetMatchScore}

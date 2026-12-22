@@ -2,12 +2,12 @@
 
 import { useState, useTransition } from "react";
 import { motion } from "motion/react";
-import { User, Users, BookOpen, ChevronRight, FlaskConical, Zap, Loader2, Calendar, Clock, Trash2, Eye, EyeOff, RefreshCw } from "lucide-react";
+import { User, Users, BookOpen, ChevronRight, FlaskConical, Zap, Loader2, Calendar, Clock, Trash2, Eye, Lock, RefreshCw } from "lucide-react";
 import { LeaveTeamButton } from "@/components/menu/leave-team-button";
 import { SignOutButton } from "@/components/menu/sign-out-button";
 import { RulesSheet } from "@/components/menu/rules-sheet";
 import { useDemoMode } from "@/lib/hooks/use-demo-mode";
-import { startTournament, stopTournament, toggleBracketVisibility, resetBracket, generateBracket } from "@/lib/actions/match";
+import { startTournament, stopTournament, resetBracket, generateBracket } from "@/lib/actions/match";
 import {
   Sheet,
   SheetContent,
@@ -40,10 +40,9 @@ interface MenuContentProps {
   team: Team | null;
   isTournamentLive?: boolean;
   scheduledEventDate?: string | null;
-  bracketPublished?: boolean;
 }
 
-export function MenuContent({ profile, team, isTournamentLive = false, scheduledEventDate, bracketPublished = false }: MenuContentProps) {
+export function MenuContent({ profile, team, isTournamentLive = false, scheduledEventDate }: MenuContentProps) {
   const [rulesSheetOpen, setRulesSheetOpen] = useState(false);
   const [scheduleSheetOpen, setScheduleSheetOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -55,18 +54,24 @@ export function MenuContent({ profile, team, isTournamentLive = false, scheduled
   // Check if tournament is scheduled for the future
   const isScheduled = scheduledEventDate && new Date(scheduledEventDate).getTime() > Date.now();
 
+  const [tournamentError, setTournamentError] = useState<string | null>(null);
+
   const handleStartNow = () => {
+    setTournamentError(null);
     startTransition(async () => {
-      await startTournament();
+      const result = await startTournament();
+      if ("error" in result) setTournamentError(result.error ?? null);
       setScheduleSheetOpen(false);
     });
   };
 
   const handleSchedule = () => {
     if (!scheduleDate || !scheduleTime) return;
+    setTournamentError(null);
     startTransition(async () => {
       const dateTime = new Date(`${scheduleDate}T${scheduleTime}`).toISOString();
-      await startTournament(dateTime);
+      const result = await startTournament(dateTime);
+      if ("error" in result) setTournamentError(result.error ?? null);
       setScheduleSheetOpen(false);
     });
   };
@@ -78,16 +83,6 @@ export function MenuContent({ profile, team, isTournamentLive = false, scheduled
   };
 
   const [bracketError, setBracketError] = useState<string | null>(null);
-
-  const handleToggleBracketVisibility = () => {
-    setBracketError(null);
-    startTransition(async () => {
-      const result = await toggleBracketVisibility();
-      if ("error" in result) {
-        setBracketError(result.error ?? null);
-      }
-    });
-  };
 
   const handleGenerateBracket = () => {
     setBracketError(null);
@@ -267,55 +262,35 @@ export function MenuContent({ profile, team, isTournamentLive = false, scheduled
                 </button>
               )}
             </div>
+            {tournamentError && (
+              <p role="alert" className="text-red-400 text-xs mt-2">{tournamentError}</p>
+            )}
           </div>
 
           {/* Bracket Controls */}
           <div className="p-4 border-b border-white/5">
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-3">
-                {bracketPublished ? (
-                  <Eye className="h-5 w-5 text-green-400" />
-                ) : (
-                  <EyeOff className="h-5 w-5 text-white/60" />
-                )}
-                <div>
-                  <span className="text-white">Bracket Visibility</span>
-                  <p className="text-xs text-white/40">
-                    {bracketPublished ? "Visible to all players" : "Hidden from players"}
-                  </p>
-                </div>
-              </div>
-              {bracketPublished && (
-                <span className="px-2 py-1 text-xs font-medium bg-green-500/20 text-green-400 rounded-full">
-                  PUBLIC
-                </span>
+            <div className="flex items-center gap-3 mb-3">
+              {isTournamentLive ? (
+                <Lock className="h-5 w-5 text-green-400" aria-hidden />
+              ) : (
+                <Eye className="h-5 w-5 text-white/60" aria-hidden />
               )}
+              <div>
+                <span className="text-white">Bracket</span>
+                <p className="text-xs text-white/40">
+                  {isTournamentLive
+                    ? "Locked — players can start and score matches"
+                    : "Preview — players see it update as teams form"}
+                </p>
+              </div>
             </div>
 
             <div className="flex gap-2">
               <button
-                onClick={handleToggleBracketVisibility}
-                disabled={isPending}
-                className={`flex-1 py-2 text-sm font-medium rounded-lg flex items-center justify-center gap-2 transition-colors disabled:opacity-50 ${
-                  bracketPublished
-                    ? "bg-yellow-500/20 hover:bg-yellow-500/30 text-yellow-400"
-                    : "bg-green-500 hover:bg-green-600 text-white"
-                }`}
-              >
-                {isPending ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : bracketPublished ? (
-                  <EyeOff className="h-4 w-4" />
-                ) : (
-                  <Eye className="h-4 w-4" />
-                )}
-                {bracketPublished ? "Unpublish" : "Publish Bracket"}
-              </button>
-              <button
                 onClick={handleGenerateBracket}
                 disabled={isPending}
                 aria-label="Regenerate bracket from current teams"
-                className="py-2 px-4 bg-white/10 hover:bg-white/20 text-white text-sm font-medium rounded-lg flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
+                className="flex-1 py-2 px-4 bg-white/10 hover:bg-white/20 text-white text-sm font-medium rounded-lg flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
               >
                 <RefreshCw className="h-4 w-4" />
                 Generate

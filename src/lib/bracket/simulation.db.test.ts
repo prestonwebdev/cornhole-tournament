@@ -88,6 +88,88 @@ describe.skipIf(!ENABLED)("tournament simulation (real database)", () => {
     return data as unknown as Row[];
   }
 
+  it("preview bracket updates as teams sign up, then locks when the tournament starts", async () => {
+    const { data: t } = await db.from("tournament").select("event_date").single();
+    const originalEventDate = (t as unknown as { event_date: string | null }).event_date;
+    const setEventDate = (value: string | null) =>
+      db.from("tournament").update({ event_date: value } as never).eq("id", tournamentId);
+    const minutes = (m: number) => new Date(Date.now() + m * 60_000).toISOString();
+
+    let made = 0;
+    async function addTeam(full = true) {
+      const i = made++;
+      const emails = [`${SIM}preview-${i}-a@example.test`, `${SIM}preview-${i}-b@example.test`];
+      const { data: ps, error: pErr } = await db
+        .from("profiles")
+        .insert(emails.map(email => ({ email, display_name: email })) as never)
+        .select("id");
+      if (pErr) throw new Error(`profile insert failed: ${pErr.message}`);
+      const [p1, p2] = (ps as { id: string }[]).map(p => p.id);
+      const { data: team, error: tErr } = await db
+        .from("teams")
+        .insert({ name: `Preview Team ${i}`, player1_id: p1, player2_id: full ? p2 : null, invite_token: `${SIM}preview-${i}` } as never)
+        .select("id")
+        .single();
+      if (tErr) throw new Error(`team insert failed: ${tErr.message}`);
+      return (team as unknown as { id: string }).id;
+    }
+    const placedTeams = (ms: Row[]) => ms.flatMap(m => [m.team_a_id, m.team_b_id]).filter(Boolean);
+
+    try {
+      await setEventDate(null);
+      const fullTeams: string[] = [];
+
+      // Teams sign up one at a time; each signup re-syncs like the app does.
+      for (let n = 1; n <= 10; n++) {
+        fullTeams.push(await addTeam());
+        const result = await syncBracket(db, { force: false });
+        expect(result).toMatchObject({ success: true });
+        const ms = await loadMatches();
+        if (n < 2) {
+          expect(ms).toHaveLength(0);
+          continue;
+        }
+        expect(ms).toHaveLength(buildBracket(fullTeams.map(id => ({ id }))).length);
+        // every full team appears exactly once
+        expect(new Set(placedTeams(ms))).toEqual(new Set(fullTeams));
+        expect(placedTeams(ms)).toHaveLength(n);
+      }
+
+      // A team still waiting for a partner isn't in the bracket.
+      const snapshot = (await loadMatches()).map(m => m.id).sort();
+      await addTeam(false);
+      expect(await syncBracket(db, { force: false })).toMatchObject({ alreadyExists: true });
+      expect((await loadMatches()).map(m => m.id).sort()).toEqual(snapshot);
+
+      // Scheduled for later: still a preview, so new teams still update it.
+      await setEventDate(minutes(60));
+      fullTeams.push(await addTeam());
+      await syncBracket(db, { force: false });
+      expect(new Set(placedTeams(await loadMatches()))).toEqual(new Set(fullTeams));
+
+      // Admin starts the tournament: bracket locks, late teams don't reshuffle it.
+      await setEventDate(minutes(-1));
+      const locked = (await loadMatches()).map(m => m.id).sort();
+      await addTeam();
+      const lockedResult = await syncBracket(db, { force: false });
+      expect(lockedResult).toMatchObject({ warning: expect.stringMatching(/locked/i) });
+      expect((await loadMatches()).map(m => m.id).sort()).toEqual(locked);
+
+      // Stopped again, but a match already started: still never rebuilt.
+      await setEventDate(null);
+      const first = (await loadMatches()).find(m => m.team_a_id && m.team_b_id)!;
+      await db.from("matches").update({ status: "in_progress" } as never).eq("id", first.id);
+      await addTeam();
+      expect(await syncBracket(db, { force: false })).toMatchObject({ warning: expect.stringMatching(/started/i) });
+      expect((await loadMatches()).map(m => m.id).sort()).toEqual(locked);
+
+      summary.push(`Preview: rebuilt for 2–11 teams as they signed up, ignored the half-formed team, locked once live (${locked.length} matches)`);
+    } finally {
+      await setEventDate(originalEventDate);
+      await cleanup();
+    }
+  }, 300_000);
+
   it.each(TEAM_COUNTS)("%i teams: plays to completion and crowns 1st–4th", async n => {
     const random = rng(n * 7919);
     const stats = { started: 0, doubleSubmits: 0, corrections: 0, resets: 0, blockedEdits: 0 };

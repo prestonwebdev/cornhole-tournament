@@ -1,10 +1,12 @@
 "use server";
 
-import { createClient } from "@/lib/supabase/server";
+import { createDb } from "@/lib/supabase/server";
+import { getAuthUser } from "@/lib/auth";
 import { nanoid } from "nanoid";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { ensureBracketGenerated } from "./match";
 
 // Types for team with players
 export type PlayerInfo = {
@@ -32,8 +34,8 @@ const createTeamSchema = z.object({
 });
 
 export async function createTeam(formData: FormData) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createDb();
+  const user = await getAuthUser();
 
   if (!user) {
     return { error: "Not authenticated" };
@@ -108,8 +110,8 @@ export async function createTeam(formData: FormData) {
 }
 
 export async function joinTeam(token: string) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createDb();
+  const user = await getAuthUser();
 
   if (!user) {
     return { error: "Not authenticated", requiresAuth: true };
@@ -159,14 +161,19 @@ export async function joinTeam(token: string) {
     return { error: "This team is already full" };
   }
 
-  // Join team as player2
-  const { error: updateTeamError } = await supabase
+  // Join team as player2 (only if the spot is still open)
+  const { data: joined, error: updateTeamError } = await supabase
     .from("teams")
     .update({ player2_id: user.id } as never)
-    .eq("id", teamData.id);
+    .eq("id", teamData.id)
+    .is("player2_id", null)
+    .select("id");
 
   if (updateTeamError) {
     return { error: updateTeamError.message };
+  }
+  if (!joined || joined.length === 0) {
+    return { error: "This team is already full" };
   }
 
   // Verify the team update actually happened (RLS can silently fail)
@@ -193,12 +200,17 @@ export async function joinTeam(token: string) {
 
   revalidatePath("/dashboard");
   revalidatePath("/teams");
+  revalidatePath("/bracket");
+
+  // Regenerate bracket now that a new team is complete
+  await ensureBracketGenerated();
+
   return { success: true, teamId: teamData.id };
 }
 
 export async function joinOpenTeam(teamId: string) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createDb();
+  const user = await getAuthUser();
 
   if (!user) {
     return { error: "Not authenticated" };
@@ -248,14 +260,19 @@ export async function joinOpenTeam(teamId: string) {
     return { error: "This team is already full" };
   }
 
-  // Join team as player2
-  const { error: updateTeamError } = await supabase
+  // Join team as player2 (only if the spot is still open)
+  const { data: joined, error: updateTeamError } = await supabase
     .from("teams")
     .update({ player2_id: user.id } as never)
-    .eq("id", teamData.id);
+    .eq("id", teamData.id)
+    .is("player2_id", null)
+    .select("id");
 
   if (updateTeamError) {
     return { error: updateTeamError.message };
+  }
+  if (!joined || joined.length === 0) {
+    return { error: "This team is already full" };
   }
 
   // Update user's team_id
@@ -270,11 +287,16 @@ export async function joinOpenTeam(teamId: string) {
 
   revalidatePath("/dashboard");
   revalidatePath("/teams");
+  revalidatePath("/bracket");
+
+  // Regenerate bracket now that a new team is complete
+  await ensureBracketGenerated();
+
   return { success: true, teamId: teamData.id };
 }
 
 export async function getTeamByToken(token: string): Promise<TeamWithPlayers | null> {
-  const supabase = await createClient();
+  const supabase = createDb();
 
   const { data: team, error } = await supabase
     .from("teams")
@@ -294,7 +316,9 @@ export async function getTeamByToken(token: string): Promise<TeamWithPlayers | n
 }
 
 export async function getTeamById(id: string): Promise<TeamWithPlayers | null> {
-  const supabase = await createClient();
+  // Lists include player emails — signed-in players only.
+  if (!(await getAuthUser())) return null;
+  const supabase = createDb();
 
   const { data: team, error } = await supabase
     .from("teams")
@@ -314,8 +338,8 @@ export async function getTeamById(id: string): Promise<TeamWithPlayers | null> {
 }
 
 export async function getUserTeam(): Promise<TeamWithPlayers | null> {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createDb();
+  const user = await getAuthUser();
 
   if (!user) return null;
 
@@ -332,7 +356,9 @@ export async function getUserTeam(): Promise<TeamWithPlayers | null> {
 }
 
 export async function getAllTeams(): Promise<TeamWithPlayers[]> {
-  const supabase = await createClient();
+  // Lists include player emails — signed-in players only.
+  if (!(await getAuthUser())) return [];
+  const supabase = createDb();
 
   const { data: teams, error } = await supabase
     .from("teams")
@@ -357,7 +383,9 @@ export type UnassignedPlayer = {
 };
 
 export async function getUnassignedPlayers(): Promise<UnassignedPlayer[]> {
-  const supabase = await createClient();
+  // Lists include player emails — signed-in players only.
+  if (!(await getAuthUser())) return [];
+  const supabase = createDb();
 
   const { data: players, error } = await supabase
     .from("profiles")
@@ -373,8 +401,8 @@ export async function getUnassignedPlayers(): Promise<UnassignedPlayer[]> {
 }
 
 export async function updateTeamName(teamId: string, newName: string) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createDb();
+  const user = await getAuthUser();
 
   if (!user) {
     return { error: "Not authenticated" };
@@ -423,8 +451,8 @@ export async function updateTeamName(teamId: string, newName: string) {
 }
 
 export async function removeTeammate(teamId: string) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createDb();
+  const user = await getAuthUser();
 
   if (!user) {
     return { error: "Not authenticated" };
@@ -475,14 +503,46 @@ export async function removeTeammate(teamId: string) {
 
   revalidatePath("/dashboard");
   revalidatePath("/teams");
+  revalidatePath("/bracket");
   revalidatePath(`/team/${teamId}`);
+
+  // Regenerate bracket now that team is incomplete
+  await ensureBracketGenerated();
 
   return { success: true };
 }
 
+export type RegisteredTeam = {
+  id: string;
+  name: string;
+  seed_number: number | null;
+  player1_id: string | null;
+  player2_id: string | null;
+};
+
+export async function getRegisteredTeams(): Promise<RegisteredTeam[]> {
+  // Lists include player emails — signed-in players only.
+  if (!(await getAuthUser())) return [];
+  const supabase = createDb();
+
+  const { data: teams, error } = await supabase
+    .from("teams")
+    .select("id, name, seed_number, player1_id, player2_id")
+    .not("player1_id", "is", null)
+    .not("player2_id", "is", null)
+    .order("seed_number", { ascending: true, nullsFirst: false })
+    .order("created_at", { ascending: true });
+
+  if (error || !teams) {
+    return [];
+  }
+
+  return teams as RegisteredTeam[];
+}
+
 export async function leaveTeam() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createDb();
+  const user = await getAuthUser();
 
   if (!user) {
     return { error: "Not authenticated" };
@@ -543,7 +603,11 @@ export async function leaveTeam() {
 
   revalidatePath("/dashboard");
   revalidatePath("/teams");
+  revalidatePath("/bracket");
   revalidatePath("/menu");
+
+  // Regenerate bracket now that team composition changed
+  await ensureBracketGenerated();
 
   return { success: true };
 }

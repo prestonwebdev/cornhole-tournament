@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
+import { ClerkProvider } from "@clerk/nextjs";
+import { dark } from "@clerk/ui/themes";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -37,10 +39,25 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={inter.className}>
-        <main className="min-h-screen bg-background">
-          {children}
-        </main>
-        <Toaster />
+        <ClerkProvider
+          signInUrl="/login"
+          signUpUrl="/signup"
+          appearance={{
+            theme: dark,
+            variables: {
+              colorPrimary: "#ffffff",
+              colorPrimaryForeground: "#1a1a1a",
+              colorBackground: "#232323",
+              colorInput: "rgba(255, 255, 255, 0.05)",
+              borderRadius: "0.75rem",
+            },
+          }}
+        >
+          <main className="min-h-screen bg-background">
+            {children}
+          </main>
+          <Toaster />
+        </ClerkProvider>
       </body>
     </html>
   );

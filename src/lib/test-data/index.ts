@@ -13,8 +13,6 @@
  *   get4TeamFreshBracket,
  *   get4TeamComplete,
  *   simulateMatchResult,
- *   advanceWinner,
- *   dropToLosers,
  * } from "@/lib/test-data";
  *
  * // Get a fresh 8-team seeded bracket
@@ -35,12 +33,11 @@ export {
   // Bracket generation
   generateEmptyBracket,
   generateSeededBracket,
+  generateDynamicBracket,
 
   // Match manipulation
+  startMatch,
   simulateMatchResult,
-  advanceWinner,
-  dropToConsolation,
-  dropToLosers, // legacy alias
 
   // Pre-built scenarios
   get8TeamFreshBracket,

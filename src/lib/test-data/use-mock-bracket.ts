@@ -10,9 +10,9 @@ import {
   get8TeamComplete,
   get4TeamFreshBracket,
   get4TeamComplete,
+  generateDynamicBracket,
+  startMatch as startMatchUtil,
   simulateMatchResult,
-  advanceWinner,
-  dropToConsolation,
   mockTeams,
 } from "./mock-data";
 
@@ -40,52 +40,58 @@ export function useMockBracket(initialScenario: BracketScenario = "8-team-fresh"
     scenarioLoaders[initialScenario]()
   );
   const [scenario, setScenario] = useState<BracketScenario>(initialScenario);
+  const [teamCount, setTeamCountState] = useState<number>(
+    initialScenario.startsWith("4") ? 4 : 8
+  );
 
   // Load a different scenario
   const loadScenario = useCallback((newScenario: BracketScenario) => {
     setMatches(scenarioLoaders[newScenario]());
     setScenario(newScenario);
+    setTeamCountState(newScenario.startsWith("4") ? 4 : 8);
   }, []);
 
-  // Reset to current scenario's initial state
-  const reset = useCallback(() => {
-    setMatches(scenarioLoaders[scenario]());
-  }, [scenario]);
+  // Set team count and generate dynamic bracket
+  const setTeamCount = useCallback((count: number) => {
+    const clampedCount = Math.max(0, Math.min(mockTeams.length, count));
+    setTeamCountState(clampedCount);
+    setMatches(generateDynamicBracket(clampedCount));
+    // Update scenario based on bracket size
+    if (clampedCount <= 4) setScenario("4-team-fresh");
+    else setScenario("8-team-fresh");
+  }, []);
 
-  // Record a match result and optionally auto-advance
+  // Reset to current scenario's initial state (or a fresh bracket for a
+  // custom team count)
+  const reset = useCallback(() => {
+    const scenarioCount = scenario.startsWith("4") ? 4 : 8;
+    setMatches(teamCount === scenarioCount ? scenarioLoaders[scenario]() : generateDynamicBracket(teamCount));
+  }, [scenario, teamCount]);
+
+  // Play one random playable match (for quickly stress-testing a bracket)
+  const playRandomMatch = useCallback(() => {
+    setMatches(prev => {
+      const playable = prev.filter(m => m.team_a_id && m.team_b_id && m.status !== "complete");
+      if (playable.length === 0) return prev;
+      const match = playable[Math.floor(Math.random() * playable.length)];
+      const winnerId = Math.random() < 0.5 ? match.team_a_id! : match.team_b_id!;
+      return simulateMatchResult(prev, match.id, winnerId, 21, Math.floor(Math.random() * 21));
+    });
+  }, []);
+
+  // Start a match
+  const startMatch = useCallback((matchId: string, startedBy: string = "p1") => {
+    setMatches(prev => startMatchUtil(prev, matchId, startedBy));
+  }, []);
+
+  // Record a match result; winner/loser advance automatically
   const recordResult = useCallback((
     matchId: string,
     winnerId: string,
     scoreA: number,
     scoreB: number,
-    options?: {
-      advanceWinnerTo?: { matchId: string; slot: "team_a" | "team_b" };
-      dropLoserTo?: { matchId: string; slot: "team_a" | "team_b" };
-    }
   ) => {
-    setMatches(prev => {
-      let updated = simulateMatchResult(prev, matchId, winnerId, scoreA, scoreB);
-
-      if (options?.advanceWinnerTo) {
-        updated = advanceWinner(
-          updated,
-          matchId,
-          options.advanceWinnerTo.matchId,
-          options.advanceWinnerTo.slot
-        );
-      }
-
-      if (options?.dropLoserTo) {
-        updated = dropToConsolation(
-          updated,
-          matchId,
-          options.dropLoserTo.matchId,
-          options.dropLoserTo.slot
-        );
-      }
-
-      return updated;
-    });
+    setMatches(prev => simulateMatchResult(prev, matchId, winnerId, scoreA, scoreB));
   }, []);
 
   // Get matches by bracket type
@@ -141,11 +147,15 @@ export function useMockBracket(initialScenario: BracketScenario = "8-team-fresh"
     // State
     matches,
     scenario,
+    teamCount,
 
     // Actions
     loadScenario,
     reset,
+    startMatch,
     recordResult,
+    playRandomMatch,
+    setTeamCount,
 
     // Selectors
     getWinnersMatches,

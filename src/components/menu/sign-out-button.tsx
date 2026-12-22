@@ -1,15 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { signOut } from "@/lib/actions/auth";
+import { useClerk } from "@clerk/nextjs";
 import { LogOut, Loader2, ChevronRight } from "lucide-react";
 
 export function SignOutButton() {
   const [isLoading, setIsLoading] = useState(false);
+  const { signOut } = useClerk();
 
   async function handleSignOut() {
     setIsLoading(true);
-    await signOut();
+    await signOut({ redirectUrl: "/" });
   }
 
   return (

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { signOut } from "@/lib/actions/auth";
+import { useClerk } from "@clerk/nextjs";
 import { Button } from "@/components/ui/button";
 import { LogOut, Trophy, User, Menu } from "lucide-react";
 import type { Profile } from "@/lib/types/database";
@@ -15,9 +15,10 @@ interface HeaderProps {
 export function Header({ profile }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const router = useRouter();
+  const { signOut } = useClerk();
 
   async function handleSignOut() {
-    await signOut();
+    await signOut({ redirectUrl: "/" });
   }
 
   return (

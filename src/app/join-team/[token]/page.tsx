@@ -17,7 +17,7 @@ export default async function JoinTeamPage({ params }: JoinTeamPageProps) {
   ]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-[#1a1a1a]">
+    <div className="min-h-dvh flex items-center justify-center p-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] bg-[#1a1a1a]">
       <JoinTeamHandler
         team={team}
         token={token}

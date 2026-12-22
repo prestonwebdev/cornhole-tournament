@@ -31,7 +31,7 @@ export function RulesSheet({ open, onOpenChange }: RulesSheetProps) {
 
           {/* Sheet */}
           <motion.div
-            className="fixed inset-x-0 bottom-0 top-0 z-50 bg-[#1a1a1a] overflow-hidden flex flex-col"
+            className="fixed inset-x-0 bottom-0 top-0 z-50 bg-[#1a1a1a] overflow-hidden flex flex-col pt-safe"
             initial={{ y: "100%" }}
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
@@ -45,14 +45,15 @@ export function RulesSheet({ open, onOpenChange }: RulesSheetProps) {
               </div>
               <button
                 onClick={() => onOpenChange(false)}
-                className="p-2 rounded-full hover:bg-white/10 transition-colors"
+                aria-label="Close rules"
+                className="p-2 rounded-full hover:bg-white/10 active:bg-white/10 active:scale-95 transition-[background-color,transform] duration-150"
               >
                 <X className="h-6 w-6 text-white" />
               </button>
             </div>
 
             {/* Content */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-4">
+            <div className="flex-1 overflow-y-auto overscroll-contain p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] space-y-4">
               {/* Basic Rules */}
               <div className="bg-white/5 rounded-xl overflow-hidden">
                 <button

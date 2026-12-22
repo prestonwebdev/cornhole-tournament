@@ -121,7 +121,7 @@ export function TeamManagementSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom" className="max-h-[90vh] overflow-y-auto" onOpenAutoFocus={(e) => e.preventDefault()}>
+      <SheetContent side="bottom" onOpenAutoFocus={(e) => e.preventDefault()}>
         <SheetHeader className="pb-4">
           <SheetTitle>Team Settings</SheetTitle>
           <SheetDescription>
@@ -143,6 +143,10 @@ export function TeamManagementSheet({
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
               placeholder="Enter team name"
+              autoCapitalize="words"
+              autoComplete="off"
+              autoCorrect="off"
+              enterKeyHint="done"
               required
               minLength={2}
               maxLength={50}

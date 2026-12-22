@@ -152,20 +152,12 @@ export function JoinTeamHandler({
           Log in or create an account to join this team
         </p>
 
-        <div className="space-y-3">
-          <Link
-            href={`/login?token=${token}`}
-            className="block w-full py-4 bg-white text-[#1a1a1a] rounded-xl font-medium text-center hover:bg-white/90 transition-colors"
-          >
-            Log In
-          </Link>
-          <Link
-            href={`/signup?token=${token}`}
-            className="block w-full py-4 bg-transparent border border-white/20 text-white rounded-xl font-medium text-center hover:bg-white/5 transition-colors"
-          >
-            Create Account
-          </Link>
-        </div>
+        <Link
+          href={`/login?token=${token}`}
+          className="block w-full py-4 bg-white text-[#1a1a1a] rounded-xl font-medium text-center select-none hover:bg-white/90 active:scale-[0.98] active:bg-white/80 transition-[transform,background-color] duration-150"
+        >
+          Get Started
+        </Link>
       </div>
     );
   }

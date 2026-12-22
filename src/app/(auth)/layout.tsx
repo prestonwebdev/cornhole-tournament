@@ -7,8 +7,8 @@ export default function AuthLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen bg-[#1a1a1a]">
-      <div className="fixed top-0 left-0 p-4">
+    <div className="min-h-dvh bg-[#1a1a1a] pt-safe pb-safe">
+      <div className="fixed top-0 left-0 p-4 mt-[env(safe-area-inset-top,0px)] z-10">
         <Link
           href="/"
           className="flex items-center gap-1 text-white/60 hover:text-white transition-colors"

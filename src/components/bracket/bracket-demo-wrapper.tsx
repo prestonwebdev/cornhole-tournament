@@ -2,7 +2,6 @@
 
 import { useState, useMemo, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { motion } from "motion/react";
 import { FlaskConical, RotateCcw, Users, Plus, Minus, ChevronDown } from "lucide-react";
 import { useDemoMode } from "@/lib/hooks/use-demo-mode";
 import { useMockBracket, generateDynamicBracket } from "@/lib/test-data";
@@ -140,10 +139,8 @@ export function BracketDemoWrapper({
     const emptySlots = bracketSize - bracket.teamCount;
 
     return (
-      <motion.div
+      <div
         className="space-y-4"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
       >
         {/* Demo Mode Banner */}
         <div className="bg-purple-500/20 border border-purple-500/30 rounded-xl p-4">
@@ -257,7 +254,7 @@ export function BracketDemoWrapper({
           canUserInteract={true}
           userTeamId={selectedTeamId}
         />
-      </motion.div>
+      </div>
     );
   }
 
@@ -280,10 +277,8 @@ export function BracketDemoWrapper({
   // No teams registered yet
   if (registeredTeams.length === 0) {
     return (
-      <motion.div
+      <div
         className="space-y-4"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
       >
         {/* Header */}
         <div className="pt-4">
@@ -293,33 +288,24 @@ export function BracketDemoWrapper({
 
         <div className="flex items-center justify-center min-h-[50vh]">
           <div className="bg-white/5 rounded-2xl p-8 text-center max-w-sm w-full">
-            <motion.div
+            <div
               className="w-16 h-16 rounded-full bg-white/10 flex items-center justify-center mx-auto mb-4"
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ delay: 0.2, type: "spring", stiffness: 200, damping: 15 }}
             >
               <Users className="h-8 w-8 text-white/40" />
-            </motion.div>
-            <motion.h2
+            </div>
+            <h2
               className="text-xl font-semibold text-white mb-2"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
             >
               No Teams Yet
-            </motion.h2>
-            <motion.p
+            </h2>
+            <p
               className="text-white/60 text-sm"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4 }}
             >
               Teams are still registering. Check back soon!
-            </motion.p>
+            </p>
           </div>
         </div>
-      </motion.div>
+      </div>
     );
   }
 
@@ -330,10 +316,8 @@ export function BracketDemoWrapper({
   const displayMatches = realMatches.length > 0 ? realMatches : previewBracket;
 
   return (
-    <motion.div
+    <div
       className="space-y-4"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
     >
       {/* Header */}
       <div className="pt-4">
@@ -360,6 +344,6 @@ export function BracketDemoWrapper({
         userTeamId={userTeamId}
         isAdmin={isAdmin}
       />
-    </motion.div>
+    </div>
   );
 }

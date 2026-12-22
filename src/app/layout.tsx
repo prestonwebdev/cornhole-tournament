@@ -1,11 +1,23 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { ClerkProvider } from "@clerk/nextjs";
-import { dark } from "@clerk/ui/themes";
+import { clerkAppearance, clerkLocalization } from "@/lib/clerk-config";
+import { MotionProvider } from "@/components/animations/motion-provider";
 
 const inter = Inter({ subsets: ["latin"] });
+
+// Dark-only app: one theme color matching the page background. viewport-fit
+// lets content reach the screen edges; shells pad with env(safe-area-inset-*).
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  interactiveWidget: "resizes-content",
+  themeColor: "#1a1a1a",
+  colorScheme: "dark",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://copperbend-cornhole.vercel.app"),
@@ -41,21 +53,15 @@ export default function RootLayout({
       <body className={inter.className}>
         <ClerkProvider
           signInUrl="/login"
-          signUpUrl="/signup"
-          appearance={{
-            theme: dark,
-            variables: {
-              colorPrimary: "#ffffff",
-              colorPrimaryForeground: "#1a1a1a",
-              colorBackground: "#232323",
-              colorInput: "rgba(255, 255, 255, 0.05)",
-              borderRadius: "0.75rem",
-            },
-          }}
+          signUpUrl="/login"
+          appearance={clerkAppearance}
+          localization={clerkLocalization}
         >
-          <main className="min-h-screen bg-background">
-            {children}
-          </main>
+          <MotionProvider>
+            <main className="min-h-dvh bg-[#1a1a1a]">
+              {children}
+            </main>
+          </MotionProvider>
           <Toaster />
         </ClerkProvider>
       </body>

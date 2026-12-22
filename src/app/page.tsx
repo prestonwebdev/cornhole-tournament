@@ -13,7 +13,7 @@ export default async function HomePage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#1a1a1a] flex flex-col overflow-hidden">
+    <div className="min-h-svh bg-[#1a1a1a] flex flex-col overflow-hidden pt-safe pb-safe">
       <LandingContent />
     </div>
   );

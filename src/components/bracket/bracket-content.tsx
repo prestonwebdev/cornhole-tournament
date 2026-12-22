@@ -83,38 +83,22 @@ export function BracketContent({
   };
 
   return (
-    <motion.div
+    <div
       className="space-y-6"
-      initial="hidden"
-      animate="visible"
-      variants={{
-        hidden: {},
-        visible: {
-          transition: { staggerChildren: 0.1 }
-        }
-      }}
     >
       {/* Header */}
-      <motion.div
+      <div
         className="pt-4"
-        variants={{
-          hidden: { opacity: 0, y: -10 },
-          visible: { opacity: 1, y: 0, transition: { duration: 0.4 } }
-        }}
       >
         <h1 className="text-2xl font-bold text-white">Bracket</h1>
         <p className="text-white/60 text-sm">
           {matches.length} match{matches.length !== 1 ? "es" : ""}
         </p>
-      </motion.div>
+      </div>
 
       {/* Winners Bracket - Plays for 1st/2nd */}
-      <motion.section
+      <section
         className="space-y-3"
-        variants={{
-          hidden: { opacity: 0, y: 20 },
-          visible: { opacity: 1, y: 0, transition: { duration: 0.5 } }
-        }}
       >
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -153,15 +137,11 @@ export function BracketContent({
         {winnersMatches.length === 0 && (
           <p className="text-white/40 text-sm">No matches yet</p>
         )}
-      </motion.section>
+      </section>
 
       {/* Consolation Bracket - Plays for 3rd/4th */}
-      <motion.section
+      <section
         className="space-y-3"
-        variants={{
-          hidden: { opacity: 0, y: 20 },
-          visible: { opacity: 1, y: 0, transition: { duration: 0.5, delay: 0.1 } }
-        }}
       >
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -200,7 +180,7 @@ export function BracketContent({
         {consolationMatches.length === 0 && (
           <p className="text-white/40 text-sm">No matches yet</p>
         )}
-      </motion.section>
+      </section>
 
       {/* Match Sheet */}
       <MatchSheet
@@ -219,45 +199,33 @@ export function BracketContent({
             : undefined
         }
       />
-    </motion.div>
+    </div>
   );
 }
 
 export function BracketEmptyState() {
   return (
-    <motion.div
+    <div
       className="flex items-center justify-center min-h-[60vh]"
-      initial={{ opacity: 0, scale: 0.95 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.4 }}
     >
       <div className="bg-white/5 rounded-2xl p-8 text-center max-w-sm w-full">
-        <motion.div
+        <div
           className="w-16 h-16 rounded-full bg-white/10 flex items-center justify-center mx-auto mb-4"
-          initial={{ scale: 0 }}
-          animate={{ scale: 1 }}
-          transition={{ delay: 0.2, type: "spring", stiffness: 200, damping: 15 }}
         >
           <Clock className="h-8 w-8 text-white/40" />
-        </motion.div>
-        <motion.h1
+        </div>
+        <h1
           className="text-xl font-semibold text-white mb-2"
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
         >
           Bracket Coming Soon
-        </motion.h1>
-        <motion.p
+        </h1>
+        <p
           className="text-white/60 text-sm"
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4 }}
         >
           The bracket hasn&apos;t been created yet. Check back soon!
-        </motion.p>
+        </p>
       </div>
-    </motion.div>
+    </div>
   );
 }
 
@@ -293,9 +261,6 @@ function MatchCard({
   return (
     <motion.div
       className={`rounded-xl overflow-hidden ${highlight ? `border ${borderColor}` : ""} ${canInteract ? "cursor-pointer active:scale-[0.98]" : ""} ${isBye ? "opacity-60" : ""}`}
-      initial={{ opacity: 0, x: -15 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ delay: index * 0.05, duration: 0.3 }}
       whileHover={canInteract ? { scale: 1.01 } : undefined}
       whileTap={canInteract ? { scale: 0.99 } : undefined}
       onClick={canInteract ? onClick : undefined}
@@ -355,7 +320,7 @@ function MatchCard({
               </span>
             )}
           </div>
-          <span className="font-bold text-white">{isBye ? "-" : (match.score_a ?? "-")}</span>
+          <span className="font-bold text-white tabular-nums">{isBye ? "-" : (match.score_a ?? "-")}</span>
         </div>
         <div className="h-px bg-white/10" />
         <div
@@ -385,7 +350,7 @@ function MatchCard({
               </span>
             )}
           </div>
-          <span className="font-bold text-white">{isBye ? "-" : (match.score_b ?? "-")}</span>
+          <span className="font-bold text-white tabular-nums">{isBye ? "-" : (match.score_b ?? "-")}</span>
         </div>
       </div>
     </motion.div>

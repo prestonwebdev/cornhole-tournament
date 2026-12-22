@@ -28,14 +28,17 @@ export function BottomNav() {
             <Link
               key={item.href}
               href={item.href}
-              className="flex-1 h-full"
+              // Fully prefetch every tab (not just its loading skeleton) so
+              // switching tabs renders instantly instead of waiting on the server.
+              prefetch={true}
+              className="relative flex-1 h-full select-none [-webkit-touch-callout:none]"
             >
               <motion.div
                 className={cn(
                   "flex flex-col items-center justify-center h-full gap-1 transition-colors",
                   isActive ? "text-white" : "text-white/50"
                 )}
-                whileTap={{ scale: 0.9 }}
+                whileTap={{ scale: 0.95 }}
                 transition={{ duration: 0.1 }}
               >
                 <motion.div

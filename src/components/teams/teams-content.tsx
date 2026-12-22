@@ -104,24 +104,12 @@ export function TeamsContent({ teams, userHasTeam, takenTeamNames }: TeamsConten
     <>
       {/* Sticky Header with Search and Filters */}
       <div className="sticky top-0 z-10 -mx-4 px-4 pt-4 pb-6 bg-gradient-to-b from-[#1a1a1a] from-85% to-transparent">
-        <motion.div
+        <div
           className="space-y-3"
-          initial="hidden"
-          animate="visible"
-          variants={{
-            hidden: {},
-            visible: {
-              transition: { staggerChildren: 0.1 }
-            }
-          }}
         >
           {/* Header */}
-          <motion.div
+          <div
             className="flex items-start justify-between"
-            variants={{
-              hidden: { opacity: 0, y: -10 },
-              visible: { opacity: 1, y: 0, transition: { duration: 0.4 } }
-            }}
           >
             <div>
               <h1 className="text-2xl font-bold text-white">Teams</h1>
@@ -133,26 +121,22 @@ export function TeamsContent({ teams, userHasTeam, takenTeamNames }: TeamsConten
               onClick={() => setCreateSheetOpen(true)}
               className="p-2 bg-white/10 hover:bg-white/20 rounded-full transition-colors"
               whileTap={{ scale: 0.95 }}
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ delay: 0.2, type: "spring", stiffness: 200, damping: 15 }}
             >
               <Plus className="h-6 w-6 text-white" />
             </motion.button>
-          </motion.div>
+          </div>
 
           {/* Search Bar */}
-          <motion.div
+          <div
             className="relative"
-            variants={{
-              hidden: { opacity: 0, y: 10 },
-              visible: { opacity: 1, y: 0, transition: { duration: 0.4 } }
-            }}
           >
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-white/40" />
             <input
               type="text"
               placeholder="Search teams..."
+              enterKeyHint="search"
+              autoComplete="off"
+              autoCorrect="off"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-12 pr-10 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-white/20 focus:border-transparent"
@@ -165,15 +149,11 @@ export function TeamsContent({ teams, userHasTeam, takenTeamNames }: TeamsConten
                 <X className="h-4 w-4 text-white/40" />
               </button>
             )}
-          </motion.div>
+          </div>
 
           {/* Filter Pills */}
-          <motion.div
+          <div
             className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide"
-            variants={{
-              hidden: { opacity: 0, y: 10 },
-              visible: { opacity: 1, y: 0, transition: { duration: 0.4, delay: 0.05 } }
-            }}
           >
             {filterOptions.map((option) => (
               <motion.button
@@ -190,35 +170,25 @@ export function TeamsContent({ teams, userHasTeam, takenTeamNames }: TeamsConten
                 {option.label}
               </motion.button>
             ))}
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
       </div>
 
-      <motion.div
+      <div
         className="space-y-4 pt-2"
-        initial="hidden"
-        animate="visible"
-        variants={{
-          hidden: {},
-          visible: {
-            transition: { staggerChildren: 0.1 }
-          }
-        }}
       >
         {/* Search Results Count */}
         {(searchQuery || activeFilter !== "all") && (
-          <motion.p
+          <p
             className="text-white/40 text-sm"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
           >
             {filteredData.totalResults} result{filteredData.totalResults !== 1 ? "s" : ""} found
             {searchQuery && ` for "${searchQuery}"`}
-          </motion.p>
+          </p>
         )}
 
         {/* Complete Teams */}
-        <AnimatePresence mode="popLayout">
+        <AnimatePresence mode="popLayout" initial={false}>
           {filteredData.completeTeams.length > 0 && (
             <motion.section
               className="space-y-3"
@@ -238,9 +208,6 @@ export function TeamsContent({ teams, userHasTeam, takenTeamNames }: TeamsConten
                   <motion.div
                     key={team.id}
                     className="bg-white/5 rounded-xl p-4 space-y-2"
-                    initial={{ opacity: 0, x: -15 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: index * 0.03, duration: 0.3 }}
                     whileHover={{ backgroundColor: "rgba(255,255,255,0.08)" }}
                     layout
                   >
@@ -258,7 +225,7 @@ export function TeamsContent({ teams, userHasTeam, takenTeamNames }: TeamsConten
         </AnimatePresence>
 
         {/* Open Teams */}
-        <AnimatePresence mode="popLayout">
+        <AnimatePresence mode="popLayout" initial={false}>
           {filteredData.openTeams.length > 0 && (
             <motion.section
               className="space-y-3"
@@ -279,9 +246,6 @@ export function TeamsContent({ teams, userHasTeam, takenTeamNames }: TeamsConten
                     key={team.id}
                     onClick={() => handleTeamClick(team)}
                     className="w-full text-left bg-white/5 border border-green-500/20 rounded-xl p-4 space-y-2"
-                    initial={{ opacity: 0, x: -15 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: index * 0.03, duration: 0.3 }}
                     whileHover={{ backgroundColor: "rgba(255,255,255,0.08)", scale: 1.01 }}
                     whileTap={{ scale: 0.98 }}
                     layout
@@ -307,7 +271,7 @@ export function TeamsContent({ teams, userHasTeam, takenTeamNames }: TeamsConten
         </AnimatePresence>
 
         {/* Invite-Only Teams */}
-        <AnimatePresence mode="popLayout">
+        <AnimatePresence mode="popLayout" initial={false}>
           {filteredData.inviteOnlyTeams.length > 0 && (
             <motion.section
               className="space-y-3"
@@ -327,9 +291,6 @@ export function TeamsContent({ teams, userHasTeam, takenTeamNames }: TeamsConten
                   <motion.div
                     key={team.id}
                     className="bg-white/5 border border-dashed border-white/20 rounded-xl p-4 space-y-2"
-                    initial={{ opacity: 0, x: -15 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: index * 0.03, duration: 0.3 }}
                     whileHover={{ backgroundColor: "rgba(255,255,255,0.08)" }}
                     layout
                   >
@@ -350,11 +311,8 @@ export function TeamsContent({ teams, userHasTeam, takenTeamNames }: TeamsConten
 
         {/* Empty state */}
         {filteredData.totalResults === 0 && (
-          <motion.div
+          <div
             className="bg-white/5 rounded-2xl p-8 text-center"
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.4 }}
           >
             {searchQuery || activeFilter !== "all" ? (
               <>
@@ -376,9 +334,9 @@ export function TeamsContent({ teams, userHasTeam, takenTeamNames }: TeamsConten
                 <p className="text-white/60">No teams yet</p>
               </>
             )}
-          </motion.div>
+          </div>
         )}
-      </motion.div>
+      </div>
 
       <JoinTeamSheet
         team={selectedTeam}

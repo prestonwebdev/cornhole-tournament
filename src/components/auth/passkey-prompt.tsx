@@ -71,7 +71,7 @@ export function PasskeyPrompt() {
 
   return (
     <Sheet open={open} onOpenChange={next => (next ? setOpen(true) : dismiss())}>
-      <SheetContent side="bottom" className="pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+      <SheetContent side="bottom">
         <div className="max-w-sm mx-auto text-center space-y-5">
           <div className="w-14 h-14 rounded-full bg-white/10 flex items-center justify-center mx-auto">
             <Fingerprint className="h-7 w-7 text-white" aria-hidden />

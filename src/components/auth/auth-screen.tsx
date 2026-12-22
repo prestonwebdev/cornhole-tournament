@@ -1,25 +1,8 @@
-import { CornholeIcon } from "@/components/icons/cornhole-icon";
-
-interface AuthScreenProps {
-  title: string;
-  subtitle: string;
-  children: React.ReactNode;
-}
-
-/** Branded header above Clerk's sign-in / sign-up card. */
-export function AuthScreen({ title, subtitle, children }: AuthScreenProps) {
+/** Centers Clerk's sign-in card; the card carries the logo and heading. */
+export function AuthScreen({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen flex items-center justify-center p-4">
-      <div className="w-full max-w-sm mx-auto">
-        <div className="text-center mb-6">
-          <div className="w-16 h-16 rounded-full bg-white/10 flex items-center justify-center mx-auto mb-4">
-            <CornholeIcon className="h-8 w-8 text-white/60" />
-          </div>
-          <h1 className="text-2xl font-bold text-white mb-2 text-balance">{title}</h1>
-          <p className="text-white/60 text-sm">{subtitle}</p>
-        </div>
-        <div className="flex justify-center">{children}</div>
-      </div>
+    <div className="min-h-dvh flex items-center justify-center p-4">
+      <div className="w-full max-w-sm mx-auto flex justify-center">{children}</div>
     </div>
   );
 }
@@ -40,14 +23,10 @@ export async function getAuthRedirects(searchParams: SearchParams) {
 
   const safeRedirect = redirect && redirect.startsWith("/") && !redirect.startsWith("//") ? redirect : null;
   const destination = token ? `/join-team/${encodeURIComponent(token)}` : safeRedirect ?? "/dashboard";
-  const carry = token ? `?token=${encodeURIComponent(token)}` : "";
-
   return {
     destination,
     force: token ? destination : undefined,
     fallback: destination,
-    signInUrl: `/login${carry}`,
-    signUpUrl: `/signup${carry}`,
   };
 }
 

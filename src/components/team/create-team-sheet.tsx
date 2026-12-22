@@ -13,60 +13,10 @@ import {
   SheetDescription,
 } from "@/components/ui/sheet";
 import { Loader2, Users, Link2, Globe, Shuffle, Sparkles } from "lucide-react";
+import { TEAM_NAME_SUGGESTIONS } from "@/lib/team-names";
 
 // 50 creative cornhole team names
-const TEAM_NAME_SUGGESTIONS = [
-  "Corn Stars",
-  "Bag Daddies",
-  "Hole in One",
-  "Toss Masters",
-  "The Kernel's Army",
-  "Bags to Riches",
-  "Cornholio's Revenge",
-  "Holy Cornhole",
-  "Sack Attack",
-  "Board Certified",
-  "Corn on the Lob",
-  "The Tossholes",
-  "Bag Street Boys",
-  "Corny Jokes",
-  "Slide & Glide",
-  "Bean Bag Bandits",
-  "Air Mail Express",
-  "The Sliders",
-  "Hole Diggers",
-  "Corn Dawgs",
-  "Baggin' Dragons",
-  "The Underdogs",
-  "Kernel Sanders",
-  "Maize Runners",
-  "Pitch Perfect",
-  "Husker Tosses",
-  "Bag Ladies & Gents",
-  "The Corn Huskers",
-  "Toss Salad",
-  "Hole Hearted",
-  "Bags of Fun",
-  "Cornhole Commandos",
-  "The Flying Bags",
-  "Hole Patrol",
-  "Bag It Up",
-  "Corn Fed Champions",
-  "The Board Walkers",
-  "Ace Holes",
-  "Toss the Boss",
-  "Maize & Blue Crew",
-  "Bag Lunch Bunch",
-  "The 4 Pointers",
-  "Cob Mob",
-  "Slide Rule",
-  "Bean There Done That",
-  "Cornucopia Kings",
-  "No Holes Barred",
-  "Popcorn Posse",
-  "The Bag Whisperers",
-  "Golden Kernels",
-];
+
 
 interface CreateTeamSheetProps {
   open: boolean;
@@ -138,7 +88,7 @@ export function CreateTeamSheet({ open, onOpenChange, takenTeamNames }: CreateTe
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom" className="max-h-[90vh] overflow-y-auto" onOpenAutoFocus={(e) => e.preventDefault()}>
+      <SheetContent side="bottom" onOpenAutoFocus={(e) => e.preventDefault()}>
         <SheetHeader className="pb-4">
           <div className="flex items-center justify-center mb-2">
             <div className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center">
@@ -161,6 +111,10 @@ export function CreateTeamSheet({ open, onOpenChange, takenTeamNames }: CreateTe
               name="name"
               type="text"
               placeholder="Enter team name"
+              autoCapitalize="words"
+              autoComplete="off"
+              autoCorrect="off"
+              enterKeyHint="done"
               required
               minLength={2}
               maxLength={50}

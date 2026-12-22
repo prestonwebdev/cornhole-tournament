@@ -238,35 +238,19 @@ export function DashboardContent({
   const displayName = getDisplayName();
 
   return (
-    <motion.div
+    <div
       className="space-y-6"
-      initial="hidden"
-      animate="visible"
-      variants={{
-        hidden: {},
-        visible: {
-          transition: { staggerChildren: 0.1 }
-        }
-      }}
     >
       {/* Header */}
-      <motion.div
+      <div
         className="pt-4"
-        variants={{
-          hidden: { opacity: 0, y: -10 },
-          visible: { opacity: 1, y: 0, transition: { duration: 0.4 } }
-        }}
       >
         <p className="text-white/60 text-sm">{team ? "Welcome back," : "Welcome,"}</p>
         <h1 className="text-2xl font-bold text-white">{displayName}</h1>
-      </motion.div>
+      </div>
 
       {/* Tournament Status / Next Match / Countdown */}
-      <motion.div
-        variants={{
-          hidden: { opacity: 0, y: 20 },
-          visible: { opacity: 1, y: 0, transition: { duration: 0.5 } }
-        }}
+      <div
       >
         {/* Show placement/elimination status if applicable */}
         {(tournamentStatus.userPlacement || tournamentStatus.isEliminated) ? (
@@ -289,17 +273,13 @@ export function DashboardContent({
           /* Show countdown until tournament starts */
           <CountdownTimer eventDate={tournamentStatus.eventDate} />
         )}
-      </motion.div>
+      </div>
 
       {/* Team status - only show before tournament starts */}
       {!tournamentHasStarted && (
         team ? (
-          <motion.div
+          <div
             className="bg-white/5 rounded-2xl p-6 space-y-4"
-            variants={{
-              hidden: { opacity: 0, y: 20 },
-              visible: { opacity: 1, y: 0, transition: { duration: 0.5 } }
-            }}
           >
             <div className="flex items-center justify-between">
               <div>
@@ -317,11 +297,8 @@ export function DashboardContent({
 
             {/* Team members */}
             <div className="space-y-2">
-              <motion.div
+              <div
                 className="flex items-center gap-3 p-3 bg-white/5 rounded-xl"
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.3 }}
               >
                 <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-sm font-medium text-white">
                   1
@@ -335,14 +312,11 @@ export function DashboardContent({
                   )}
                 </div>
                 <CheckCircle className="h-5 w-5 text-green-400" />
-              </motion.div>
+              </div>
 
               {team.player2 ? (
-                <motion.div
+                <div
                   className="flex items-center gap-3 p-3 bg-white/5 rounded-xl"
-                  initial={{ opacity: 0, x: -10 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.4 }}
                 >
                   <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-sm font-medium text-white">
                     2
@@ -356,13 +330,10 @@ export function DashboardContent({
                     )}
                   </div>
                   <CheckCircle className="h-5 w-5 text-green-400" />
-                </motion.div>
+                </div>
               ) : (
-                <motion.div
+                <div
                   className="flex items-center gap-3 p-3 border-2 border-dashed border-white/20 rounded-xl"
-                  initial={{ opacity: 0, x: -10 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.4 }}
                 >
                   <div className="w-10 h-10 rounded-full border-2 border-dashed border-white/30 flex items-center justify-center text-sm text-white/50">
                     2
@@ -370,63 +341,47 @@ export function DashboardContent({
                   <div className="flex-1">
                     <p className="text-white/50">Waiting for teammate...</p>
                   </div>
-                </motion.div>
+                </div>
               )}
             </div>
 
             {/* Invite link if team not full */}
             {!team.player2 && (
-              <motion.div
+              <div
                 className="pt-2"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.5 }}
               >
                 <InviteLinkShare inviteToken={team.invite_token} teamName={team.name} />
-              </motion.div>
+              </div>
             )}
 
             {/* Team complete message */}
             {team.player2 && (
-              <motion.div
+              <div
                 className="flex items-center gap-2 p-4 bg-green-500/10 rounded-xl"
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: 0.5, type: "spring", stiffness: 200, damping: 20 }}
               >
                 <CheckCircle className="h-5 w-5 text-green-400" />
                 <span className="text-sm text-green-400 font-medium">
                   Team complete! You&apos;re ready to compete.
                 </span>
-              </motion.div>
+              </div>
             )}
-          </motion.div>
+          </div>
         ) : (
-          <motion.div
+          <div
             className="bg-white/5 rounded-2xl p-8 text-center space-y-4"
-            variants={{
-              hidden: { opacity: 0, scale: 0.95 },
-              visible: { opacity: 1, scale: 1, transition: { duration: 0.5 } }
-            }}
           >
-            <motion.div
+            <div
               className="w-16 h-16 rounded-full bg-white/10 flex items-center justify-center mx-auto"
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ delay: 0.2, type: "spring", stiffness: 200, damping: 15 }}
             >
               <Users className="h-8 w-8 text-white/60" />
-            </motion.div>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.3 }}
+            </div>
+            <div
             >
               <h2 className="text-xl font-semibold text-white">You aren&apos;t on a team yet!</h2>
               <p className="text-white/60 text-sm mt-1">
                 Join a team or create a new one.
               </p>
-            </motion.div>
+            </div>
             <motion.div
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
@@ -440,10 +395,7 @@ export function DashboardContent({
               </Button>
             </motion.div>
             {openTeamsCount > 0 && (
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.4 }}
+              <div
               >
                 <Link
                   href="/teams?filter=open"
@@ -452,9 +404,9 @@ export function DashboardContent({
                   <div className="w-4 h-4 rounded-full border-2 border-dashed border-current" />
                   <span className="text-sm">Join an open team ({openTeamsCount} Open)</span>
                 </Link>
-              </motion.div>
+              </div>
             )}
-          </motion.div>
+          </div>
         )
       )}
 
@@ -474,6 +426,6 @@ export function DashboardContent({
           isPlayer1={team.player1?.id === profile?.id}
         />
       )}
-    </motion.div>
+    </div>
   );
 }

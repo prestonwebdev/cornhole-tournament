@@ -14,7 +14,7 @@ export default async function ProtectedLayout({
   await auth.protect();
 
   return (
-    <div className="min-h-screen bg-[#1a1a1a] text-white pb-20">
+    <div className="min-h-dvh bg-[#1a1a1a] text-white pt-safe pb-[calc(5rem+env(safe-area-inset-bottom,0px))]">
       <main className="px-4 py-6">
         {children}
       </main>

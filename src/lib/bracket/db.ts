@@ -18,6 +18,7 @@ import {
   type ResultError,
   type SlotWrite,
 } from "./engine";
+import { isTournamentLive } from "../tournament-state";
 
 export type Db = SupabaseClient<Database>;
 
@@ -139,13 +140,15 @@ export type SyncResult =
 /**
  * Build (or rebuild) the bracket from the registered teams — teams with both
  * players. Never touches a bracket once any match has started.
- * - force=false: only rebuild if the set of teams changed.
- * - force=true:  always rebuild (admin "Generate").
+ * - force=false: only rebuild if the set of teams changed, and only while the
+ *   tournament isn't live yet (players watch it update as a preview; Start
+ *   Tournament locks it).
+ * - force=true:  always rebuild (admin "Generate"), unless matches started.
  */
 export async function syncBracket(db: Db, { force }: { force: boolean }): Promise<SyncResult> {
-  const { data: tournament } = await db.from("tournament").select("id").single();
+  const { data: tournament } = await db.from("tournament").select("id, event_date").single();
   if (!tournament) return { error: "Tournament not found" };
-  const tournamentId = (tournament as { id: string }).id;
+  const { id: tournamentId, event_date: eventDate } = tournament as { id: string; event_date: string | null };
 
   const { data: existingData, error: existingError } = await db
     .from("matches")
@@ -169,6 +172,9 @@ export async function syncBracket(db: Db, { force }: { force: boolean }): Promis
         ? { error: "Matches have already started. Reset the bracket first if you need to start over." }
         : { success: true, alreadyExists: true, warning: "Teams changed but matches have started" };
     }
+    if (!force && isTournamentLive(eventDate)) {
+      return { success: true, alreadyExists: true, warning: "Tournament is live; bracket is locked" };
+    }
     if (!force) {
       const inBracket = new Set(existing.flatMap(m => [m.team_a_id, m.team_b_id]).filter((id): id is string => !!id));
       const current = new Set(teams.map(t => t.id));
@@ -185,7 +191,8 @@ export async function syncBracket(db: Db, { force }: { force: boolean }): Promis
 
   if (teams.length < 2) return { success: true, notEnoughTeams: true };
 
-  const matchInserts = buildBracket(teams).map(m => ({ ...m, tournament_id: tournamentId }));
+  // Salt by tournament so each season gets a fresh (but stable) random draw.
+  const matchInserts = buildBracket(teams, { seedSalt: tournamentId }).map(m => ({ ...m, tournament_id: tournamentId }));
   const { error: insertError } = await db.from("matches").insert(matchInserts as never[]);
   if (insertError) return { error: `Failed to create matches: ${insertError.message}` };
 

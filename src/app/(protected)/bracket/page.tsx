@@ -3,6 +3,7 @@ import { getProfile } from "@/lib/actions/auth";
 import { getUserNextMatch, getMatchRecords } from "@/lib/actions/match";
 import { BracketDemoWrapper } from "@/components/bracket/bracket-demo-wrapper";
 import type { Tournament, Match } from "@/lib/types/database";
+import { isTournamentLive } from "@/lib/tournament-state";
 
 type MatchWithTeams = Match & {
   team_a: { id: string; name: string } | null;
@@ -33,28 +34,9 @@ export default async function BracketPage() {
     .single();
 
   const tournament = tournamentData as Tournament | null;
-  const bracketStatus = tournament?.bracket_status || "none";
-  const bracketPublished = bracketStatus === "published";
   const isAdmin = profile?.is_admin ?? false;
-
-  // Non-admins can't see bracket unless it's published
-  if (!isAdmin && !bracketPublished) {
-    return (
-      <div className="flex items-center justify-center min-h-[60vh]">
-        <div className="bg-white/5 rounded-2xl p-8 text-center max-w-sm w-full">
-          <div className="w-16 h-16 rounded-full bg-white/10 flex items-center justify-center mx-auto mb-4">
-            <span className="text-3xl">🔒</span>
-          </div>
-          <h2 className="text-xl font-semibold text-white mb-2">
-            Bracket Not Available Yet
-          </h2>
-          <p className="text-white/60 text-sm">
-            The bracket will be available once the tournament admin publishes it.
-          </p>
-        </div>
-      </div>
-    );
-  }
+  // Before the admin starts the tournament, everyone sees a read-only preview.
+  const isLive = isTournamentLive(tournament?.event_date);
 
   // Get matches for the bracket
   let matches: MatchWithTeams[] = [];
@@ -95,10 +77,10 @@ export default async function BracketPage() {
   return (
     <BracketDemoWrapper
       realMatches={matches}
-      bracketPublished={bracketPublished}
+      isLive={isLive}
+      tournamentId={tournament?.id ?? ""}
       isAdmin={isAdmin}
       registeredTeams={registeredTeams}
-      eventDate={tournament?.event_date || null}
       userTeamId={profile?.team_id || null}
       nextMatch={nextMatch}
       userRecord={matchRecords?.userRecord || undefined}

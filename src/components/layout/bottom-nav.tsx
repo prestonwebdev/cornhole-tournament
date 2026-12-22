@@ -28,6 +28,9 @@ export function BottomNav() {
             <Link
               key={item.href}
               href={item.href}
+              // Fully prefetch every tab (not just its loading skeleton) so
+              // switching tabs renders instantly instead of waiting on the server.
+              prefetch={true}
               className="relative flex-1 h-full select-none [-webkit-touch-callout:none]"
             >
               <motion.div

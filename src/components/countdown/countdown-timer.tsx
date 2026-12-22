@@ -44,11 +44,8 @@ function formatEventDate(date: Date): string {
 
 function CountdownBox({ value, label, delay }: { value: number; label: string; delay: number }) {
   return (
-    <motion.div
+    <div
       className="bg-white/5 rounded-xl p-3 flex flex-col items-center min-w-[70px]"
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay, duration: 0.4 }}
     >
       <motion.span
         key={value}
@@ -62,7 +59,7 @@ function CountdownBox({ value, label, delay }: { value: number; label: string; d
       <span className="text-xs text-white/50 uppercase tracking-wide mt-1">
         {label}
       </span>
-    </motion.div>
+    </div>
   );
 }
 
@@ -110,39 +107,30 @@ export function CountdownTimer({ eventDate }: CountdownTimerProps) {
   // If simulating "not started", always show countdown (even if time has passed)
   if (simulatedStart.simulatedStart === "not_started") {
     return (
-      <motion.div
+      <div
         className="bg-white/5 rounded-2xl p-5"
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
       >
         <div className="flex items-center justify-center gap-2 mb-4">
           <div className="w-2 h-2 rounded-full bg-yellow-400 animate-pulse" />
           <span className="text-xs text-yellow-400 font-medium">Simulating Pre-Start</span>
         </div>
-        <motion.p
+        <p
           className="text-white/60 text-sm text-center mb-4"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.2 }}
         >
           Time to start practicing! The tournament starts in
-        </motion.p>
+        </p>
         <div className="flex justify-center gap-2">
           <CountdownBox value={timeLeft.days} label="Days" delay={0.1} />
           <CountdownBox value={timeLeft.hours} label="Hours" delay={0.15} />
           <CountdownBox value={timeLeft.minutes} label="Mins" delay={0.2} />
           <CountdownBox value={timeLeft.seconds} label="Secs" delay={0.25} />
         </div>
-        <motion.p
+        <p
           className="text-white/40 text-xs text-center mt-4"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.4 }}
         >
           {formatEventDate(targetDate)}
-        </motion.p>
-      </motion.div>
+        </p>
+      </div>
     );
   }
 
@@ -153,34 +141,25 @@ export function CountdownTimer({ eventDate }: CountdownTimerProps) {
 
   // Normal countdown display
   return (
-    <motion.div
+    <div
       className="bg-white/5 rounded-2xl p-5"
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5 }}
     >
-      <motion.p
+      <p
         className="text-white/60 text-sm text-center mb-4"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.2 }}
       >
         Time to start practicing! The tournament starts in
-      </motion.p>
+      </p>
       <div className="flex justify-center gap-2">
         <CountdownBox value={timeLeft.days} label="Days" delay={0.1} />
         <CountdownBox value={timeLeft.hours} label="Hours" delay={0.15} />
         <CountdownBox value={timeLeft.minutes} label="Mins" delay={0.2} />
         <CountdownBox value={timeLeft.seconds} label="Secs" delay={0.25} />
       </div>
-      <motion.p
+      <p
         className="text-white/40 text-xs text-center mt-4"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.4 }}
       >
         {formatEventDate(targetDate)}
-      </motion.p>
-    </motion.div>
+      </p>
+    </div>
   );
 }

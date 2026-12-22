@@ -134,60 +134,37 @@ export function MenuContent({ profile, team, isTournamentLive = false, scheduled
   const displayName = getDisplayName();
 
   return (
-    <motion.div
+    <div
       className="space-y-6"
-      initial="hidden"
-      animate="visible"
-      variants={{
-        hidden: {},
-        visible: {
-          transition: { staggerChildren: 0.1 }
-        }
-      }}
     >
       {/* Header */}
-      <motion.div
+      <div
         className="pt-4"
-        variants={{
-          hidden: { opacity: 0, y: -10 },
-          visible: { opacity: 1, y: 0, transition: { duration: 0.4 } }
-        }}
       >
         <h1 className="text-2xl font-bold text-white">More</h1>
-      </motion.div>
+      </div>
 
       {/* Profile Card */}
-      <motion.div
+      <div
         className="bg-white/5 rounded-2xl p-6"
-        variants={{
-          hidden: { opacity: 0, y: 20 },
-          visible: { opacity: 1, y: 0, transition: { duration: 0.5 } }
-        }}
       >
         <div className="flex items-center gap-4">
-          <motion.div
+          <div
             className="w-16 h-16 rounded-full bg-white/10 flex items-center justify-center"
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ delay: 0.2, type: "spring", stiffness: 200, damping: 15 }}
           >
             <User className="h-8 w-8 text-white/60" />
-          </motion.div>
+          </div>
           <div className="flex-1">
             <h2 className="text-xl font-semibold text-white">{displayName}</h2>
             <p className="text-white/60 text-sm">{profile?.email}</p>
           </div>
         </div>
-      </motion.div>
+      </div>
 
       {/* Team Section */}
       {team && (
-        <motion.div
+        <div
           className="bg-white/5 rounded-2xl overflow-hidden"
-          variants={{
-            hidden: { opacity: 0, y: 20 },
-            visible: { opacity: 1, y: 0, transition: { duration: 0.5, delay: 0.1 } }
-          }}
         >
           <div className="p-4 border-b border-white/10">
             <div className="flex items-center gap-3">
@@ -199,16 +176,12 @@ export function MenuContent({ profile, team, isTournamentLive = false, scheduled
             </div>
           </div>
           <LeaveTeamButton />
-        </motion.div>
+        </div>
       )}
 
       {/* Rules */}
-      <motion.div
+      <div
         className="bg-white/5 rounded-2xl overflow-hidden"
-        variants={{
-          hidden: { opacity: 0, y: 20 },
-          visible: { opacity: 1, y: 0, transition: { duration: 0.5, delay: 0.2 } }
-        }}
       >
         <button
           onClick={() => setRulesSheetOpen(true)}
@@ -220,15 +193,12 @@ export function MenuContent({ profile, team, isTournamentLive = false, scheduled
           </div>
           <ChevronRight className="h-5 w-5 text-white/40" />
         </button>
-      </motion.div>
+      </div>
 
       {/* Admin Section */}
       {isAdmin && demoMode.isLoaded && (
-        <motion.div
+        <div
           className="bg-white/5 rounded-2xl overflow-hidden"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3 }}
         >
           <div className="p-4 border-b border-white/10">
             <div className="flex items-center gap-2">
@@ -388,31 +358,23 @@ export function MenuContent({ profile, team, isTournamentLive = false, scheduled
               />
             </div>
           </button>
-        </motion.div>
+        </div>
       )}
 
       {/* Actions */}
-      <motion.div
+      <div
         className="bg-white/5 rounded-2xl overflow-hidden"
-        variants={{
-          hidden: { opacity: 0, y: 20 },
-          visible: { opacity: 1, y: 0, transition: { duration: 0.5, delay: 0.3 } }
-        }}
       >
         <SignOutButton />
-      </motion.div>
+      </div>
 
       {/* App Info */}
-      <motion.div
+      <div
         className="text-center pt-4"
-        variants={{
-          hidden: { opacity: 0 },
-          visible: { opacity: 1, transition: { duration: 0.5, delay: 0.4 } }
-        }}
       >
         <p className="text-white/30 text-xs">Copperbend Cornhole Tournament</p>
         <p className="text-white/20 text-xs mt-1">Version 1.0</p>
-      </motion.div>
+      </div>
 
       <RulesSheet open={rulesSheetOpen} onOpenChange={setRulesSheetOpen} />
 
@@ -492,6 +454,6 @@ export function MenuContent({ profile, team, isTournamentLive = false, scheduled
           </div>
         </SheetContent>
       </Sheet>
-    </motion.div>
+    </div>
   );
 }

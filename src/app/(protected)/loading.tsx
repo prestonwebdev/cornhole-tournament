@@ -1,6 +1,6 @@
 export default function Loading() {
   return (
-    <div className="space-y-6 animate-pulse">
+    <div className="space-y-6">
       {/* Header skeleton */}
       <div className="pt-4">
         <div className="h-4 w-24 bg-white/10 rounded mb-2" />

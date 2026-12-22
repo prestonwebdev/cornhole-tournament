@@ -153,11 +153,8 @@ export function NextMatchCard({ match, userTeamId, userRecord, opponentRecord, o
   };
 
   return (
-    <motion.div
+    <div
       className="bg-gradient-to-br from-white/10 to-white/5 rounded-2xl p-6 space-y-4 border border-white/10"
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5 }}
     >
       {/* Header */}
       <div className="flex items-center justify-between">
@@ -342,6 +339,6 @@ export function NextMatchCard({ match, userTeamId, userRecord, opponentRecord, o
           }}
         />
       )}
-    </motion.div>
+    </div>
   );
 }

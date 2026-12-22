@@ -5,60 +5,10 @@ import { motion } from "motion/react";
 import { createTeam } from "@/lib/actions/team";
 import { useToast } from "@/components/ui/use-toast";
 import { Loader2, Users, Link2, Globe, Shuffle, Sparkles } from "lucide-react";
+import { TEAM_NAME_SUGGESTIONS } from "@/lib/team-names";
 
 // 50 creative cornhole team names
-const TEAM_NAME_SUGGESTIONS = [
-  "Corn Stars",
-  "Bag Daddies",
-  "Hole in One",
-  "Toss Masters",
-  "The Kernel's Army",
-  "Bags to Riches",
-  "Cornholio's Revenge",
-  "Holy Cornhole",
-  "Sack Attack",
-  "Board Certified",
-  "Corn on the Lob",
-  "The Tossholes",
-  "Bag Street Boys",
-  "Corny Jokes",
-  "Slide & Glide",
-  "Bean Bag Bandits",
-  "Air Mail Express",
-  "The Sliders",
-  "Hole Diggers",
-  "Corn Dawgs",
-  "Baggin' Dragons",
-  "The Underdogs",
-  "Kernel Sanders",
-  "Maize Runners",
-  "Pitch Perfect",
-  "Husker Tosses",
-  "Bag Ladies & Gents",
-  "The Corn Huskers",
-  "Toss Salad",
-  "Hole Hearted",
-  "Bags of Fun",
-  "Cornhole Commandos",
-  "The Flying Bags",
-  "Hole Patrol",
-  "Bag It Up",
-  "Corn Fed Champions",
-  "The Board Walkers",
-  "Ace Holes",
-  "Toss the Boss",
-  "Maize & Blue Crew",
-  "Bag Lunch Bunch",
-  "The 4 Pointers",
-  "Cob Mob",
-  "Slide Rule",
-  "Bean There Done That",
-  "Cornucopia Kings",
-  "No Holes Barred",
-  "Popcorn Posse",
-  "The Bag Whisperers",
-  "Golden Kernels",
-];
+
 
 interface CreateTeamFormProps {
   takenTeamNames: string[];

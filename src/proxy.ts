@@ -12,5 +12,9 @@ export const config = {
     "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
     // Always run for API routes
     "/(api|trpc)(.*)",
+    // Clerk's Frontend API proxy. With a production key on *.vercel.app, Clerk
+    // loads its scripts from /__clerk/... on this domain; those paths end in
+    // .js, so the static-file exclusion above would otherwise skip them (404).
+    "/__clerk/(.*)",
   ],
 };

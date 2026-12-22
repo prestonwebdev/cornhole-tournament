@@ -72,28 +72,17 @@ export function LandingContent() {
           },
         }}
       >
-        <div className="space-y-4">
-          <motion.div
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
+        <motion.div
+          whileHover={{ scale: 1.02 }}
+          whileTap={{ scale: 0.98 }}
+        >
+          <Link
+            href="/login"
+            className="block w-full py-4 bg-white text-[#1a1a1a] rounded-xl font-medium text-lg text-center transition-colors"
           >
-            <Link href="/signup" className="block">
-              <button className="w-full py-4 bg-white text-[#1a1a1a] rounded-xl font-medium text-lg transition-colors">
-                Sign Up
-              </button>
-            </Link>
-          </motion.div>
-          <motion.div
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-          >
-            <Link href="/login" className="block">
-              <button className="w-full py-4 bg-transparent text-white font-medium text-lg hover:bg-white/5 transition-colors">
-                Log In
-              </button>
-            </Link>
-          </motion.div>
-        </div>
+            Get Started
+          </Link>
+        </motion.div>
       </motion.footer>
     </motion.div>
   );

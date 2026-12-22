@@ -13,6 +13,8 @@ import type { LocalizationResource } from "@clerk/nextjs/types";
 export const clerkAppearance = {
   theme: dark,
   options: {
+    // Sit flat on the page: no card border, shadow, radius or footer panel.
+    elevation: "flush",
     logoImageUrl: "/cornhole-icon.svg",
     logoPlacement: "inside",
     logoLinkUrl: "/",

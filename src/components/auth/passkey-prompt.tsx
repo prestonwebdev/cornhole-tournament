@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useSession, useUser } from "@clerk/nextjs";
-import { isClerkRuntimeError } from "@clerk/nextjs/errors";
+import { isClerkAPIResponseError, isClerkRuntimeError } from "@clerk/nextjs/errors";
 import { Fingerprint, Loader2 } from "lucide-react";
 import {
   Sheet,
@@ -56,14 +56,13 @@ export function PasskeyPrompt() {
       setOpen(false);
       toast({ title: "Passkey saved", description: "Next time, sign in with one tap." });
     } catch (err) {
+      const failure = describePasskeyError(err);
       // Closing the browser's passkey dialog isn't an error worth showing.
-      const cancelled =
-        (isClerkRuntimeError(err) && err.code === "passkey_registration_cancelled") ||
-        (err instanceof DOMException && err.name === "NotAllowedError");
+      if (failure.cancelled) return;
+      // Keep the real cause visible for debugging (browser dev tools).
+      console.error("[passkey] couldn't create passkey:", failure.code, err);
       // Shown inside the sheet — a toast would be hidden behind it.
-      if (!cancelled) {
-        setError("Couldn't save a passkey on this device. You can still sign in with Google or an email code.");
-      }
+      setError(failure.message);
     } finally {
       setSaving(false);
     }
@@ -119,4 +118,55 @@ export function PasskeyPrompt() {
 function canCreatePasskeys(): boolean {
   if (typeof window === "undefined") return false;
   return typeof window.PublicKeyCredential === "function" && !navigator.webdriver;
+}
+
+const FALLBACK = "You can still sign in with Google or an email code.";
+
+/**
+ * Turn whatever createPasskey() threw into a message a player can act on,
+ * plus a short code for debugging. Errors come from three places: Clerk's API
+ * (e.g. needs a fresh sign-in), Clerk's client (e.g. cancelled), or the
+ * browser's WebAuthn call (DOMException).
+ */
+function describePasskeyError(err: unknown): { cancelled: boolean; code: string; message: string } {
+  if (isClerkAPIResponseError(err)) {
+    const code = err.errors[0]?.code ?? "api_error";
+    if (code === "session_reverification_required") {
+      return { cancelled: false, code, message: `For security, sign out and back in, then try again. ${FALLBACK}` };
+    }
+    const detail = err.errors[0]?.longMessage ?? err.errors[0]?.message;
+    return { cancelled: false, code, message: `Couldn't save a passkey${detail ? `: ${detail}` : "."} ${FALLBACK}` };
+  }
+  if (isClerkRuntimeError(err)) {
+    if (err.code === "passkey_registration_cancelled" || err.code === "passkey_operation_aborted") {
+      return { cancelled: true, code: err.code, message: "" };
+    }
+    if (err.code === "passkey_already_exists") {
+      return {
+        cancelled: false,
+        code: err.code,
+        message: `This device already has a passkey saved for this site, and your password manager won't add another. ${FALLBACK}`,
+      };
+    }
+    if (err.code === "passkey_pa_not_supported") {
+      return {
+        cancelled: false,
+        code: err.code,
+        message: `This device needs Face ID, Touch ID or Windows Hello to save a passkey. ${FALLBACK}`,
+      };
+    }
+    return { cancelled: false, code: err.code, message: `Couldn't save a passkey (${err.code}). ${FALLBACK}` };
+  }
+  if (err instanceof DOMException) {
+    if (err.name === "NotAllowedError" || err.name === "AbortError") return { cancelled: true, code: err.name, message: "" };
+    if (err.name === "InvalidStateError") {
+      return {
+        cancelled: false,
+        code: err.name,
+        message: `Your password manager already has a passkey for this site and won't add another. ${FALLBACK}`,
+      };
+    }
+    return { cancelled: false, code: err.name, message: `Couldn't save a passkey (${err.name}). ${FALLBACK}` };
+  }
+  return { cancelled: false, code: "unknown", message: `Couldn't save a passkey on this device. ${FALLBACK}` };
 }
